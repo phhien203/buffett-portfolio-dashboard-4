@@ -238,6 +238,13 @@
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
+    "shadcn": {
+      "commit": "b37b8de86abf8da35698ac8a0249118959330ed6",
+      "computedHash": "837ecde5b9364a0fd9b8c422c00476e7b3e962d94d6380d6a203d5b6913463ed",
+      "skillPath": "skills/shadcn/SKILL.md",
+      "source": "shadcn-ui/ui",
+      "sourceType": "github"
+    },
     "software-factory": {
       "commit": "349eb107553f051004ac8fb48323ba4e0e804193",
       "computedHash": "2b1ea5b8cd7d5c122f1503c71326a231791908d4f0aa107f1cec57bb6255e118",
@@ -383,6 +390,13 @@
       "computedHash": "4342a07c9ebe0696713ec93a883c46e56503a587a34d824fabab5ca61e3bdfbb",
       "skillPath": "skills/engineering/triage/SKILL.md",
       "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "ui-sdk": {
+      "commit": "c6507be6c850ecf69147101ec01d8b8aeff181c6",
+      "computedHash": "68067a014d29174e27b80de46e3525dae8c5c9930a33d70b1a6aa9b6ddd50abd",
+      "skillPath": "packages/core/skills/ui-sdk/SKILL.md",
+      "source": "vercel-labs/ui",
       "sourceType": "github"
     },
     "wait-what": {
