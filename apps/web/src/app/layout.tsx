@@ -1,7 +1,13 @@
 import type { Metadata } from 'next'
+import { Inter, Roboto_Mono } from 'next/font/google'
 import type * as React from 'react'
 
 import './globals.css'
+
+// One family for text and one for figures. Roboto Mono gives prices and
+// percentages equal-width digits, so columns of numbers line up.
+const sans = Inter({ subsets: ['latin'], variable: '--font-text' })
+const mono = Roboto_Mono({ subsets: ['latin'], variable: '--font-figures' })
 
 export const metadata: Metadata = {
   title: {
@@ -15,8 +21,8 @@ interface RootLayoutProps {
 }
 
 const RootLayout = ({ children }: RootLayoutProps) => (
-  <html lang="en">
-    <body className="bg-background text-foreground min-h-dvh antialiased">
+  <html lang="en" className={`${sans.variable} ${mono.variable}`}>
+    <body className="bg-background text-foreground min-h-dvh font-sans antialiased">
       {children}
     </body>
   </html>

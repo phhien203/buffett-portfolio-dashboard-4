@@ -4,20 +4,27 @@ import { describe, expect, it, vi } from 'vite-plus/test'
 
 import { render, screen } from '@/test/render'
 import { PortfolioLegend } from './PortfolioLegend'
-import type { LegendEntry } from './PortfolioLegend'
+import type { LegendSector } from './PortfolioLegend'
 
-const industries: LegendEntry[] = [
+const industries: LegendSector[] = [
   {
+    code: '60',
     name: 'Banking',
     title: 'Banking: $50B',
     share: '60%',
-    industry: { code: '60', color: '#14665e' },
+    color: '#14665e',
+    companies: [
+      { name: 'Bank of America', title: '', share: '70%', color: '#3a7f78' },
+      { name: 'Citigroup', title: '', share: '30%', color: '#a3c5c1' },
+    ],
   },
   {
+    code: '63',
     name: 'Insurance carriers',
     title: 'Insurance carriers: $30B',
     share: '40%',
-    industry: { code: '63', color: '#164f47' },
+    color: '#164f47',
+    companies: [{ name: 'Chubb', title: '', share: '100%', color: '#164f47' }],
   },
 ]
 
@@ -26,7 +33,7 @@ describe('PortfolioLegend', () => {
     const onSelect = vi.fn<(code: string) => void>()
     render(
       <PortfolioLegend
-        entries={industries}
+        sectors={industries}
         onSelect={onSelect}
         onHover={vi.fn<(code: string | null) => void>()}
       />,
@@ -43,7 +50,7 @@ describe('PortfolioLegend', () => {
   it('highlights the sector hovered in the chart', () => {
     render(
       <PortfolioLegend
-        entries={industries}
+        sectors={industries}
         active="63"
         onSelect={vi.fn<(code: string) => void>()}
         onHover={vi.fn<(code: string | null) => void>()}
@@ -58,41 +65,80 @@ describe('PortfolioLegend', () => {
     ).not.toHaveAttribute('data-active')
   })
 
-  it('lists companies as text, not buttons', () => {
+  it('opens the selected sector right below it', () => {
     render(
       <PortfolioLegend
-        entries={[
-          { name: 'Apple', title: 'Apple', share: '45%', industry: undefined },
-        ]}
+        sectors={industries}
+        selected="60"
         onSelect={vi.fn<(code: string) => void>()}
         onHover={vi.fn<(code: string | null) => void>()}
       />,
     )
 
-    expect(screen.getByText('Apple')).toBeInTheDocument()
-    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+    const banking = screen.getByRole('button', { name: /Banking/u })
+    const insurance = screen.getByRole('button', { name: /Insurance/u })
+    expect(banking).toHaveAttribute('aria-expanded', 'true')
+    expect(insurance).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.getByText('Bank of America')).toBeVisible()
+    expect(screen.queryByText('Chubb')).not.toBeInTheDocument()
   })
 
-  it('lets an agent find and press every industry', async () => {
-    const agent = createAgent()
+  it('keeps the open sector highlighted and locks the others', async () => {
     const onSelect = vi.fn<(code: string) => void>()
-    render(
+    const { user } = render(
       <PortfolioLegend
-        entries={industries}
+        sectors={industries}
+        selected="60"
         onSelect={onSelect}
         onHover={vi.fn<(code: string | null) => void>()}
       />,
     )
 
-    const labels = agent
-      .snapshot()
-      .filter((entry) => !entry.offPage)
-      .map((entry) => entry.label)
-    expect(labels).toHaveLength(2)
-    for (const label of labels) expect(label).toBeTruthy()
+    const insurance = screen.getByRole('button', { name: /Insurance/u })
+    expect(screen.getByRole('button', { name: /Banking/u })).toHaveAttribute(
+      'data-active',
+      'true',
+    )
+    expect(insurance).toHaveAttribute('aria-disabled', 'true')
+
+    await user.click(insurance)
+
+    expect(onSelect).not.toHaveBeenCalled()
+  })
+
+  it('closes the open sector when it is pressed again', async () => {
+    const onSelect = vi.fn<(code: string) => void>()
+    const { user } = render(
+      <PortfolioLegend
+        sectors={industries}
+        selected="60"
+        onSelect={onSelect}
+        onHover={vi.fn<(code: string | null) => void>()}
+      />,
+    )
+
+    await user.click(screen.getByRole('button', { name: /Banking/u }))
+
+    expect(onSelect).toHaveBeenCalledWith('60')
+  })
+
+  it('lets an agent find and open every industry', async () => {
+    const agent = createAgent()
+    const onSelect = vi.fn<(code: string) => void>()
+    render(
+      <PortfolioLegend
+        sectors={industries}
+        onSelect={onSelect}
+        onHover={vi.fn<(code: string | null) => void>()}
+      />,
+    )
+
+    const [legend] = agent.snapshot()
+    expect(legend?.component).toBe('accordion')
+    expect(legend?.items?.map((item) => item.value)).toEqual(['60', '63'])
 
     const result = await agent.act({
-      steps: [{ ref: 'Insurance carriers', action: 'press' }],
+      steps: [{ ref: 'Insurance carriers 40%', action: 'open' }],
     })
     expect(result.error?.message).toBeUndefined()
     expect(result.ok).toBe(true)

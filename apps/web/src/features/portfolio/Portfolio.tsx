@@ -69,7 +69,7 @@ export const Portfolio = async ({ searchParams }: PortfolioProps) => {
           <Card key={label}>
             <CardHeader>
               <CardDescription>{label}</CardDescription>
-              <CardTitle>{value}</CardTitle>
+              <CardTitle className="num">{value}</CardTitle>
             </CardHeader>
           </Card>
         ))}

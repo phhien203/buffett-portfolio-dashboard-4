@@ -3,7 +3,6 @@
 import { pie } from 'd3-shape'
 import * as React from 'react'
 
-import { Button } from '@/common/components/ui/button'
 import {
   Card,
   CardContent,
@@ -13,14 +12,17 @@ import {
 } from '@/common/components/ui/card'
 import {
   compact,
+  companyShades,
   money,
-  palette,
+  paletteColor,
   percent,
   sectorBand,
   companyBand,
 } from './chartFormat'
+import { ChartTooltip } from './ChartTooltip'
 import type { Company, Industry } from './industries'
 import { PortfolioLegend } from './PortfolioLegend'
+import { useChartTooltip } from './useChartTooltip'
 import { useSectorZoom } from './useSectorZoom'
 
 interface PortfolioChartProps {
@@ -29,17 +31,24 @@ interface PortfolioChartProps {
 export const PortfolioChart = ({ industries }: PortfolioChartProps) => {
   const { selected, sectors, zoom } = useSectorZoom(industries)
   const [hover, setHover] = React.useState<string | null>(null)
+  const { tip, close, tipProps } = useChartTooltip()
   const focus = industries.find((g) => g.code === selected)
-  const shown = focus ? [focus] : industries
-  const total = shown.reduce((n, g) => n + g.value, 0)
+  const total = (focus ? [focus] : industries).reduce((n, g) => n + g.value, 0)
+  const portfolioTotal = industries.reduce((n, g) => n + g.value, 0)
   const industryColor = (code: string) =>
-    palette[industries.findIndex((g) => g.code === code) % palette.length]
+    paletteColor(industries.findIndex((g) => g.code === code))
+  const shades = new Map(
+    industries.map((g) => [
+      g.code,
+      companyShades(industryColor(g.code), g.companies),
+    ]),
+  )
   const toggle = (code: string) => {
     zoom(code)
     setHover(null)
   }
-  const label = (c: Company) =>
-    `${c.name}: ${money(c.value)} · ${percent(c.value / total)} of ${focus ? 'this sector' : 'the reported portfolio'}`
+  const label = (c: Company, of = total) =>
+    `${c.name}: ${money(c.value)} · ${percent(c.value / of)} of ${of === portfolioTotal ? 'the reported portfolio' : 'this sector'}`
   return (
     <Card>
       <CardHeader>
@@ -82,6 +91,7 @@ export const PortfolioChart = ({ industries }: PortfolioChartProps) => {
                   aria-label={label(g)}
                   tabIndex={isClosing ? -1 : 0}
                   onClick={() => toggle(g.code)}
+                  {...tipProps(g)}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault()
@@ -90,23 +100,19 @@ export const PortfolioChart = ({ industries }: PortfolioChartProps) => {
                   }}
                   d={sectorBand(sector) ?? ''}
                   fill={color}
-                >
-                  <title>{label(g)}</title>
-                </path>
-                {companies.map((c) => (
+                />
+                {companies.map((c, index) => (
                   <path
                     key={c.data.name}
                     d={companyBand(c) ?? ''}
-                    fill={color}
-                    fillOpacity={0.65}
-                  >
-                    <title>{label(c.data)}</title>
-                  </path>
+                    fill={shades.get(g.code)?.[index] ?? color}
+                    {...tipProps(c.data)}
+                  />
                 ))}
               </g>
             )
           })}
-          <text textAnchor="middle" y="-3" className="center-value">
+          <text textAnchor="middle" y="-3" className="center-value num">
             {compact(total)}
           </text>
           <text textAnchor="middle" y="18" className="center-note">
@@ -114,39 +120,37 @@ export const PortfolioChart = ({ industries }: PortfolioChartProps) => {
           </text>
         </svg>
         <div>
-          <div className="cap">
-            {focus
-              ? 'COMPANIES · SHARE OF SECTOR'
-              : 'SECTORS · SHARE OF PORTFOLIO'}
-          </div>
-          {focus && (
-            <Button variant="outline" onClick={() => toggle(focus.code)}>
-              ← All sectors
-            </Button>
-          )}
+          <div className="cap">SECTORS · SHARE OF PORTFOLIO</div>
           <PortfolioLegend
-            entries={(focus?.companies ?? industries).map((c) => ({
-              name: c.name,
-              title: label(c),
-              share: percent(c.value / total),
-              industry:
-                'code' in c && typeof c.code === 'string'
-                  ? { code: c.code, color: industryColor(c.code) }
-                  : undefined,
+            sectors={industries.map((g) => ({
+              code: g.code,
+              name: g.name,
+              title: label(g, portfolioTotal),
+              share: percent(g.value / portfolioTotal),
+              color: industryColor(g.code),
+              companies: g.companies.map((c, index) => ({
+                name: c.name,
+                title: label(c, g.value),
+                share: percent(c.value / g.value),
+                color: shades.get(g.code)?.[index] ?? industryColor(g.code),
+              })),
             }))}
+            selected={selected}
             active={hover}
             onSelect={toggle}
             onHover={setHover}
           />
         </div>
+        <ChartTooltip tip={tip} onClose={close} />
       </CardContent>
-      <CardFooter>
-        <p className="note">
-          {focus
-            ? 'Click the outer ring again to return to all sectors.'
-            : 'Hover over a slice for its value. Select a sector to see its companies.'}
-        </p>
-      </CardFooter>
+      {focus && (
+        <CardFooter>
+          <p className="note">
+            Select the sector again, in the chart or the list, to return to all
+            sectors.
+          </p>
+        </CardFooter>
+      )}
     </Card>
   )
 }

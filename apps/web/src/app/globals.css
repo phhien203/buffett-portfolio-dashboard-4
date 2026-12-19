@@ -16,12 +16,23 @@
   --color-ring: #14665e;
 }
 
+@theme inline {
+  --font-sans: var(--font-text), system-ui, sans-serif;
+  --font-mono: var(--font-figures), ui-monospace, monospace;
+}
+
+/* Every figure (values, shares, dates, counts) uses the figures font. */
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
 .portfolio {
   max-width: 66rem;
   margin: auto;
   padding: clamp(1rem, 4vw, 3rem);
   color: #183d39;
-  font-family: system-ui, sans-serif;
 }
 .portfolio header {
   border-top: 4px solid #14665e;
@@ -29,8 +40,8 @@
 }
 .portfolio h1,
 .portfolio h2 {
-  font-family: Georgia, serif;
-  letter-spacing: -0.035em;
+  font-weight: 700;
+  letter-spacing: -0.03em;
   line-height: 1.12;
 }
 .portfolio h1 {
@@ -66,7 +77,6 @@
 }
 .metrics [data-slot='card-title'] {
   font-size: clamp(1.2rem, 3vw, 1.8rem);
-  font-variant-numeric: tabular-nums;
 }
 .chart-grid {
   display: grid;
@@ -75,44 +85,35 @@
   align-items: start;
   margin: 1.25rem 0;
 }
-.chart-grid svg {
+.chart-grid > svg {
   width: 100%;
   height: auto;
 }
-.chart-grid path {
+.chart-grid > svg path {
   stroke: white;
   stroke-width: 0.7;
 }
-.chart-grid path[role='button'] {
+.chart-grid > svg path[role='button'] {
   cursor: pointer;
   outline: none;
 }
-.chart-grid path[role='button']:focus-visible {
+.chart-grid > svg path[role='button']:focus-visible {
   stroke: #183d39;
   stroke-width: 2.5;
 }
 .center-value {
-  font: bold 1.8rem Georgia;
+  font-size: 1.6rem;
+  font-weight: 600;
   fill: #183d39;
 }
 .center-note {
-  font: 11px system-ui;
+  font-size: 11px;
   fill: #415950;
 }
 .legend {
-  max-height: 23rem;
+  max-height: 30rem;
   overflow: auto;
   margin-top: 0.7rem;
-}
-.legend li > span {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.45rem 0.2rem;
-  text-align: left;
-  border-bottom: 1px solid #e4ebe6;
-  font-size: 0.88rem;
 }
 .legend strong {
   margin-left: auto;
@@ -139,7 +140,7 @@
     grid-template-columns: 1fr;
     gap: 0.6rem;
   }
-  .chart-grid svg {
+  .chart-grid > svg {
     max-width: 26rem;
     margin: auto;
   }
