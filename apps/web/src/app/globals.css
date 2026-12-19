@@ -5,3 +5,162 @@
   --color-foreground: oklch(0.21 0.01 260);
   --color-brand: oklch(0.55 0.2 260);
 }
+
+.portfolio {
+  max-width: 66rem;
+  margin: auto;
+  padding: clamp(1rem, 4vw, 3rem);
+  color: #183d39;
+  font-family: system-ui, sans-serif;
+}
+.portfolio header {
+  border-top: 4px solid #14665e;
+  padding-top: 1.6rem;
+}
+.portfolio h1,
+.portfolio h2 {
+  font-family: Georgia, serif;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+}
+.portfolio h1 {
+  font-size: clamp(2.4rem, 6vw, 4.4rem);
+  margin: 0.7rem 0;
+}
+.portfolio h2 {
+  font-size: clamp(1.7rem, 4vw, 2.4rem);
+  margin: 0.45rem 0;
+}
+.portfolio p {
+  line-height: 1.6;
+  color: #415950;
+}
+.cap,
+.portfolio small {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  font-weight: 650;
+}
+.controls,
+.metrics {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 1.6rem 0;
+}
+.controls select,
+.controls button,
+.back {
+  padding: 0.45rem 0.8rem;
+  border: 1px solid #99b1a9;
+  border-radius: 0.35rem;
+  cursor: pointer;
+}
+.controls button {
+  background: #164f47;
+  color: white;
+}
+.metrics {
+  background: #edf4ee;
+  border-radius: 0.6rem;
+  padding: 1.15rem 1.5rem;
+  justify-content: space-between;
+}
+.metrics b,
+.metrics small {
+  display: block;
+}
+.metrics b {
+  font-size: clamp(1.2rem, 3vw, 1.8rem);
+  font-variant-numeric: tabular-nums;
+}
+.chart-card {
+  border: 1px solid #ccd9d1;
+  border-radius: 0.8rem;
+  padding: clamp(1rem, 3vw, 2rem);
+  background: white;
+}
+.chart-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 2rem;
+  align-items: center;
+  margin: 1.25rem 0;
+}
+.chart-grid svg {
+  width: 100%;
+  height: auto;
+}
+.chart-grid path {
+  stroke: white;
+  stroke-width: 0.7;
+}
+.chart-grid path[role='button'] {
+  cursor: pointer;
+  outline: none;
+}
+.chart-grid path[role='button']:focus-visible {
+  stroke: #183d39;
+  stroke-width: 2.5;
+}
+.center-value {
+  font: bold 1.8rem Georgia;
+  fill: #183d39;
+}
+.center-note {
+  font: 11px system-ui;
+  fill: #415950;
+}
+.legend {
+  max-height: 23rem;
+  overflow: auto;
+  margin-top: 0.7rem;
+}
+.legend button,
+.legend span {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.2rem;
+  text-align: left;
+  border-bottom: 1px solid #e4ebe6;
+  font-size: 0.88rem;
+}
+.legend button {
+  cursor: pointer;
+}
+.legend button:hover {
+  background: #edf4ee;
+}
+.legend strong {
+  margin-left: auto;
+}
+.legend i {
+  width: 0.7rem;
+  height: 0.7rem;
+  flex: none;
+  border-radius: 50%;
+}
+.portfolio footer,
+.note {
+  font-size: 0.86rem;
+}
+.portfolio footer p {
+  margin-top: 0.9rem;
+}
+.portfolio a {
+  text-decoration: underline;
+  color: #155d53;
+}
+@media (max-width: 680px) {
+  .chart-grid {
+    grid-template-columns: 1fr;
+    gap: 0.6rem;
+  }
+  .chart-grid svg {
+    max-width: 26rem;
+    margin: auto;
+  }
+}

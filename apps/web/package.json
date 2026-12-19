@@ -12,7 +12,10 @@
     "e2e:install": "playwright install --with-deps chromium"
   },
   "dependencies": {
+    "@types/d3-shape": "catalog:",
     "clsx": "catalog:",
+    "d3-shape": "catalog:",
+    "fast-xml-parser": "catalog:",
     "next": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",

@@ -1,22 +1,22 @@
 import * as React from 'react'
 
-import {
-  GuestbookEntries,
-  GuestbookEntriesSkeleton,
-  SignGuestbookForm,
-} from '@/features/guestbook'
+import { Portfolio } from '@/features/portfolio/Portfolio'
 
-// Server Component by default: the static shell renders at build time, the entries stream in.
-const HomePage = () => (
-  <main className="mx-auto max-w-2xl space-y-8 p-6">
-    <h1 className="text-3xl font-bold tracking-tight">
-      Buffett Portfolio Dashboard guestbook
-    </h1>
-    <SignGuestbookForm />
-    <React.Suspense fallback={<GuestbookEntriesSkeleton />}>
-      <GuestbookEntries />
+const HomePage = ({ searchParams }: PageProps<'/'>) => (
+  <main className="portfolio">
+    <header>
+      <div className="cap">
+        BERKSHIRE HATHAWAY &nbsp; / &nbsp; INVESTMENT EXPLORER
+      </div>
+      <h1>The reported portfolio</h1>
+      <p>
+        Explore the companies Berkshire Hathaway held at the end of each
+        quarter.
+      </p>
+    </header>
+    <React.Suspense fallback={<output>Loading Berkshire’s report…</output>}>
+      <Portfolio searchParams={searchParams} />
     </React.Suspense>
   </main>
 )
-
 export default HomePage
