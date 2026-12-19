@@ -1,0 +1,24 @@
+# __WORKSPACE__
+
+pnpm + Vite+ monorepo. The app is `apps/__APP__` (`__SCOPE__/__APP__`); shared
+code goes in `packages/` once it has a second consumer.
+
+## Commands
+
+- `vp run dev`: start the app
+- `vp check`: format, lint, and type-check (`vp check --fix` to auto-fix)
+- `vp run -r test`: unit (jsdom) and browser tests
+- `vp run -r e2e`: Playwright end-to-end tests
+- `vp run ready`: everything CI runs; run it before pushing
+
+## Git workflow
+
+- Keep history linear: rebase, don't merge. Update a branch with
+  `git pull --rebase` or `git rebase origin/main`, never `git merge main`.
+- Clean up your own branch with `git rebase` (squash fixups, reword commits)
+  before asking for review.
+- After a rebase, push with `git push --force-with-lease`. Never use
+  `git push --force` / `-f`.
+- Never rewrite `main` or any branch someone else is working on.
+- Commit messages follow Conventional Commits (`feat:`, `fix:`, `chore:`, …);
+  the `commit-msg` hook enforces it.

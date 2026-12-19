@@ -1,0 +1,46 @@
+{
+  "dependencies": [
+    "react",
+    "react-dom",
+    "@tanstack/react-query",
+    "@tanstack/react-router",
+    "react-error-boundary",
+    "zod",
+    "clsx",
+    "tailwind-merge"
+  ],
+  "devDependencies": [
+    "vite-plus",
+    "typescript",
+    "@types/react",
+    "@types/react-dom",
+    "@vitejs/plugin-react",
+    "@rolldown/plugin-babel",
+    "@babel/core",
+    "babel-plugin-react-compiler",
+    "@tanstack/router-plugin",
+    "tailwindcss",
+    "@tailwindcss/vite",
+    "@testing-library/react",
+    "@testing-library/dom",
+    "@testing-library/user-event",
+    "@testing-library/jest-dom",
+    "jsdom",
+    "msw",
+    "@playwright/test",
+    "@axe-core/playwright",
+    "@vitest/browser-playwright@{vitest}",
+    "playwright",
+    "vitest-browser-react"
+  ],
+  "postInstall": [
+    [
+      "pnpm",
+      "exec",
+      "msw",
+      "init",
+      "public",
+      "--save"
+    ]
+  ]
+}

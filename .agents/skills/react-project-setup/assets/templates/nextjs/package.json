@@ -1,0 +1,14 @@
+{
+  "name": "__SCOPE__/__APP__",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "vp test",
+    "e2e": "playwright test",
+    "e2e:install": "playwright install --with-deps chromium"
+  }
+}

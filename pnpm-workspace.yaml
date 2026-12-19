@@ -1,0 +1,54 @@
+packages:
+  - apps/*
+  - packages/*
+
+catalogMode: strict
+savePrefix: ''
+
+catalog:
+  '@axe-core/playwright': 4.14.1
+  '@commitlint/cli': 21.3.0
+  '@commitlint/config-conventional': 21.3.0
+  '@playwright/test': 1.66.1
+  '@tailwindcss/postcss': 4.3.5
+  '@tailwindcss/vite': 4.3.5
+  '@tanstack/eslint-plugin-query': 5.108.8
+  '@tanstack/eslint-plugin-router': 1.163.0
+  '@testing-library/dom': 10.4.2
+  '@testing-library/jest-dom': 8.0.0
+  '@testing-library/react': 16.3.3
+  '@testing-library/user-event': 14.6.15
+  '@types/node': 24.19.5
+  '@types/react': 19.3.4
+  '@types/react-dom': 19.3.0
+  '@vitejs/plugin-react': 6.3.1
+  '@vitest/browser-playwright': 5.1.2
+  babel-plugin-react-compiler: 1.0.0
+  clsx: 2.1.1
+  eslint-plugin-testing-library: 7.16.3
+  jsdom: 31.3.0
+  next: 16.5.3
+  playwright: 1.66.1
+  react: 19.3.1
+  react-dom: 19.3.1
+  server-only: 0.0.1
+  tailwind-merge: 3.7.3
+  tailwindcss: 4.3.5
+  typescript: 6.0.3
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
+  vite-plus: 1.11.1
+  vitest-browser-react: 2.3.0
+  zod: 4.6.7
+overrides:
+  vite@*: 'catalog:'
+minimumReleaseAgeExclude:
+  - '@voidzero-dev/vite-plus-core@8.4.4001'
+  - '@voidzero-dev/vite-plus-darwin-arm64@1.11.1'
+  - '@voidzero-dev/vite-plus-darwin-x64@1.11.1'
+  - '@voidzero-dev/vite-plus-linux-arm64-gnu@1.11.1'
+  - '@voidzero-dev/vite-plus-linux-arm64-musl@1.11.1'
+  - '@voidzero-dev/vite-plus-linux-x64-gnu@1.11.1'
+  - '@voidzero-dev/vite-plus-linux-x64-musl@1.11.1'
+  - '@voidzero-dev/vite-plus-win32-arm64-msvc@1.11.1'
+  - '@voidzero-dev/vite-plus-win32-x64-msvc@1.11.1'
+  - vite-plus@1.11.1

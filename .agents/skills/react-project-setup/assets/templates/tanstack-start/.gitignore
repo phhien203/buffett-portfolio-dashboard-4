@@ -1,0 +1,7 @@
+dist
+.output
+.nitro
+.tanstack
+playwright-report
+test-results
+.vitest
