@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
-test('visitor explores a reported quarter and returns from an industry', async ({
+test('visitor explores a reported quarter and returns from a sector', async ({
   page,
 }) => {
   await page.goto('/?quarter=2025-12-31', { waitUntil: 'networkidle' })
@@ -9,9 +9,9 @@ test('visitor explores a reported quarter and returns from an industry', async (
   const sector = page.locator('svg [role=button]').first()
   await sector.focus()
   await sector.press('Enter')
-  await expect(page.getByText('COMPANIES · SHARE OF INDUSTRY')).toBeVisible()
+  await expect(page.getByText('COMPANIES · SHARE OF SECTOR')).toBeVisible()
   await sector.press('Enter')
-  await expect(page.getByText('INDUSTRIES · SHARE OF PORTFOLIO')).toBeVisible()
+  await expect(page.getByText('SECTORS · SHARE OF PORTFOLIO')).toBeVisible()
   await page.getByLabel('Reporting quarter').selectOption('2025-09-30')
   await page.getByRole('button', { name: 'View report' }).click()
   await expect(page.locator('.metrics')).toContainText('2025-09-30')

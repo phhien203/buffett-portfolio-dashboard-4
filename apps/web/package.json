@@ -13,9 +13,13 @@
   },
   "dependencies": {
     "@types/d3-shape": "catalog:",
+    "@ui-sdk/core": "catalog:",
+    "@ui-sdk/react": "catalog:",
+    "class-variance-authority": "catalog:",
     "clsx": "catalog:",
     "d3-shape": "catalog:",
     "fast-xml-parser": "catalog:",
+    "lucide-react": "catalog:",
     "next": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",

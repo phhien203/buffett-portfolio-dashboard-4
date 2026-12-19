@@ -3,6 +3,14 @@
 import { pie } from 'd3-shape'
 import * as React from 'react'
 
+import { Button } from '@/common/components/ui/button'
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardFooter,
+  CardDescription,
+} from '@/common/components/ui/card'
 import {
   compact,
   money,
@@ -12,6 +20,7 @@ import {
   companyBand,
 } from './chartFormat'
 import type { Company, Industry } from './industries'
+import { PortfolioLegend } from './PortfolioLegend'
 import { useSectorZoom } from './useSectorZoom'
 
 interface PortfolioChartProps {
@@ -30,19 +39,23 @@ export const PortfolioChart = ({ industries }: PortfolioChartProps) => {
     setHover(null)
   }
   const label = (c: Company) =>
-    `${c.name}: ${money(c.value)} · ${percent(c.value / total)} of ${focus ? 'this industry' : 'the reported portfolio'}`
+    `${c.name}: ${money(c.value)} · ${percent(c.value / total)} of ${focus ? 'this sector' : 'the reported portfolio'}`
   return (
-    <section className="chart-card">
-      <div className="cap">PORTFOLIO BREAKDOWN</div>
-      <h2>{focus?.name ?? 'Where is the money invested?'}</h2>
-      <p>
-        The outer ring shows industries. The inner ring shows companies. A wider
-        slice means a larger investment.
-      </p>
-      <div className="chart-grid">
+    <Card>
+      <CardHeader>
+        <div className="cap">PORTFOLIO BREAKDOWN</div>
+        <h2>{focus?.name ?? 'Where is the money invested?'}</h2>
+        <CardDescription>
+          The outer ring shows sectors. The inner ring shows companies. A wider
+          slice means a larger investment.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="chart-grid">
         <svg
-          viewBox="-178 -178 356 356"
-          aria-label="Portfolio value by industry and company"
+          // Outer radius is 169; keep 2 units for the focus stroke so the
+          // ring's top lines up with the legend heading.
+          viewBox="-171 -171 342 342"
+          aria-label="Portfolio value by sector and company"
         >
           {sectors.map((sector) => {
             if (sector.endAngle <= sector.startAngle) return null
@@ -97,55 +110,43 @@ export const PortfolioChart = ({ industries }: PortfolioChartProps) => {
             {compact(total)}
           </text>
           <text textAnchor="middle" y="18" className="center-note">
-            {focus ? 'Industry value' : 'Reported value'}
+            {focus ? 'Sector value' : 'Reported value'}
           </text>
         </svg>
         <div>
           <div className="cap">
             {focus
-              ? 'COMPANIES · SHARE OF INDUSTRY'
-              : 'INDUSTRIES · SHARE OF PORTFOLIO'}
+              ? 'COMPANIES · SHARE OF SECTOR'
+              : 'SECTORS · SHARE OF PORTFOLIO'}
           </div>
           {focus && (
-            <button
-              className="back"
-              type="button"
-              onClick={() => toggle(focus.code)}
-            >
-              ← All industries
-            </button>
+            <Button variant="outline" onClick={() => toggle(focus.code)}>
+              ← All sectors
+            </Button>
           )}
-          <ul className="legend">
-            {(focus?.companies ?? industries).map((c) => (
-              <li key={c.name}>
-                {'code' in c && typeof c.code === 'string' ? (
-                  <button
-                    type="button"
-                    onClick={() => toggle(String(c.code))}
-                    onMouseEnter={() => setHover(String(c.code))}
-                    onMouseLeave={() => setHover(null)}
-                    title={label(c)}
-                  >
-                    <i style={{ background: industryColor(c.code) }} />
-                    {c.name}
-                    <strong>{percent(c.value / total)}</strong>
-                  </button>
-                ) : (
-                  <span title={label(c)}>
-                    {c.name}
-                    <strong>{percent(c.value / total)}</strong>
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
+          <PortfolioLegend
+            entries={(focus?.companies ?? industries).map((c) => ({
+              name: c.name,
+              title: label(c),
+              share: percent(c.value / total),
+              industry:
+                'code' in c && typeof c.code === 'string'
+                  ? { code: c.code, color: industryColor(c.code) }
+                  : undefined,
+            }))}
+            active={hover}
+            onSelect={toggle}
+            onHover={setHover}
+          />
         </div>
-      </div>
-      <p className="note">
-        {focus
-          ? 'Click the outer ring again to return to all industries.'
-          : 'Hover over a slice for its value. Select an industry to see its companies.'}
-      </p>
-    </section>
+      </CardContent>
+      <CardFooter>
+        <p className="note">
+          {focus
+            ? 'Click the outer ring again to return to all sectors.'
+            : 'Hover over a slice for its value. Select a sector to see its companies.'}
+        </p>
+      </CardFooter>
+    </Card>
   )
 }

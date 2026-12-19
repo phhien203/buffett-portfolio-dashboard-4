@@ -16,6 +16,7 @@ export const palette = [
   '#826bb0',
   '#388b9e',
   '#b06143',
+  '#7a7f87',
 ]
 export const money = (n: number) =>
   n.toLocaleString('en-US', {

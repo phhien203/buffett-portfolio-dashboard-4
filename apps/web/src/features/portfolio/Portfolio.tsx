@@ -1,5 +1,16 @@
 import Link from 'next/link'
 
+import { Button } from '@/common/components/ui/button'
+import {
+  Card,
+  CardHeader,
+  CardDescription,
+  CardTitle,
+} from '@/common/components/ui/card'
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from '@/common/components/ui/NativeSelect'
 import { groupHoldings } from './industries'
 import { PortfolioChart } from './PortfolioChart'
 import { getHoldings, listReports, reportUrl } from './reports'
@@ -29,43 +40,48 @@ export const Portfolio = async ({ searchParams }: PortfolioProps) => {
     <>
       <form className="controls" action="/">
         <label htmlFor="quarter">Reporting quarter</label>
-        <select id="quarter" name="quarter" defaultValue={report.date}>
+        <NativeSelect id="quarter" name="quarter" defaultValue={report.date}>
           {reports.map((r) => (
-            <option key={r.id} value={r.date}>
+            <NativeSelectOption key={r.id} value={r.date}>
               {quarter(r.date)}
-            </option>
+            </NativeSelectOption>
           ))}
-        </select>
-        <button type="submit">View report</button>
+        </NativeSelect>
+        <Button type="submit">View report</Button>
       </form>
       <div className="metrics">
-        <div>
-          <small>Reported investments</small>
-          <b>
-            {total.toLocaleString('en-US', {
+        {[
+          [
+            'Reported investments',
+            total.toLocaleString('en-US', {
               style: 'currency',
               currency: 'USD',
               notation: 'compact',
               maximumFractionDigits: 2,
-            })}
-          </b>
-        </div>
-        <div>
-          <small>Companies reported</small>
-          <b>{industries.reduce((n, g) => n + g.companies.length, 0)}</b>
-        </div>
-        <div>
-          <small>Quarter ended</small>
-          <b>{report.date}</b>
-        </div>
+            }),
+          ],
+          [
+            'Companies reported',
+            industries.reduce((n, g) => n + g.companies.length, 0),
+          ],
+          ['Quarter ended', report.date],
+        ].map(([label, value]) => (
+          <Card key={label}>
+            <CardHeader>
+              <CardDescription>{label}</CardDescription>
+              <CardTitle>{value}</CardTitle>
+            </CardHeader>
+          </Card>
+        ))}
       </div>
       <PortfolioChart key={report.id} industries={industries} />
       <footer>
         <p>
-          <strong>How are industries grouped?</strong> We use the first two
-          digits of each company’s U.S. industry code (SIC), based on its main
-          business. We use the same classification across quarters. Companies
-          without a verified match stay in “Unclassified.”{' '}
+          <strong>How are sectors grouped?</strong> We sort companies into eight
+          sectors of our own, based on their U.S. industry code (SIC). SIC
+          groups alone would split the portfolio into 30+ slices, and GICS, the
+          investor standard, is licensed data. Companies without a verified
+          match stay in “Unclassified.”{' '}
           <a href="https://www.osha.gov/data/sic-manual">SIC groups</a> ·{' '}
           <a href="https://github.com/kovagent/sectorkit/blob/7d2da3b3652c43d7f5ab045c1ed41255955fed77/data/2026-06-19/sectors.json">
             Company codes
