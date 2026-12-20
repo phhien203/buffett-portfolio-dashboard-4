@@ -2,6 +2,7 @@
 
 import { Card } from '@/common/components/ui/card'
 import { sectorColor } from './chartFormat'
+import { refreshInterval } from './movers'
 import type { useMarket } from './useMarket'
 
 const example = {
@@ -71,13 +72,26 @@ export const PortfolioMovers = ({ data }: PortfolioMoversProps) => {
         {data === 'demo' ? (
           <b>Sample data · Alpaca not connected</b>
         ) : (
-          <span
-            title={`Estimated using ${data.report} holdings. Prices checked at ${data.updated}`}
-          >
-            IEX · Market {data.open ? 'open' : 'closed'} · {data.session} ·
-            Checked {time.format(new Date(data.updated))} UTC · {data.covered}/
-            {data.count} priced
-          </span>
+          <>
+            <output
+              className="refresh-badge"
+              data-live={data.open}
+              title={
+                data.open
+                  ? `Prices refresh every ${refreshInterval / 1000} seconds`
+                  : 'Updates resume when the market opens'
+              }
+            >
+              {data.open ? `Live · ${refreshInterval / 1000}s` : 'Paused'}
+            </output>
+            <span
+              title={`Estimated using ${data.report} holdings. Prices checked at ${data.updated}`}
+            >
+              IEX · Market {data.open ? 'open' : 'closed'} · {data.session} ·
+              Checked {time.format(new Date(data.updated))} UTC · {data.covered}
+              /{data.count} priced
+            </span>
+          </>
         )}
       </div>
       <div className="movement-key">

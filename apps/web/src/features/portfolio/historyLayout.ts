@@ -3,25 +3,20 @@ import type { SeriesPoint } from 'd3-shape'
 
 import type { History, HistoryQuarter } from './history'
 
-export const frame = {
-  width: 720,
-  height: 390,
-  left: 70,
-  right: 28,
-  top: 12,
-  bottom: 28,
-}
-const plotWidth = frame.width - frame.left - frame.right
-export const plotHeight = frame.height - frame.top - frame.bottom
-const y = (v: number) => frame.top + plotHeight * (1 - v)
-
-export const historyLayout = ({ sectors, quarters }: History) => {
+export const historyLayout = (
+  { sectors, quarters }: History,
+  size = { width: 720, height: 390 },
+) => {
+  const frame = { ...size, left: 42, right: 17, top: 10, bottom: 25 }
+  const plotWidth = frame.width - frame.left - frame.right
+  const plotHeight = frame.height - frame.top - frame.bottom
+  const y = (v: number) => frame.top + plotHeight * (1 - v)
   const n = quarters.length
   const series = stack<HistoryQuarter, string>()
     .keys(sectors.map((s) => s.code))
     .value((q, code) => q.values[code] ?? 0)
     .offset(stackOffsetExpand)(quarters)
-  const ticks = [0, 0.25, 0.5, 0.75, 1]
+  const ticks = plotHeight < 56 ? [0, 0.5, 1] : [0, 0.25, 0.5, 0.75, 1]
   const step = n > 1 ? plotWidth / (n - 1) : plotWidth
   const x = (i: number) =>
     n > 1 ? frame.left + i * step : frame.left + plotWidth / 2
@@ -34,7 +29,7 @@ export const historyLayout = ({ sectors, quarters }: History) => {
       ? [{ i, year: Number(q.date.slice(0, 4)) }]
       : [],
   )
-  const yearStep = years.length > 8 ? 2 : 1
+  const yearStep = Math.max(1, Math.ceil((years.length * 48) / plotWidth))
 
   /** The quarter and sector under a point in chart units. */
   const hit = (px: number, py: number) => {
@@ -51,6 +46,8 @@ export const historyLayout = ({ sectors, quarters }: History) => {
   }
 
   return {
+    frame,
+    plotHeight,
     series,
     ticks,
     step,

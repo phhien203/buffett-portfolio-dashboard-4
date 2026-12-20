@@ -4,7 +4,6 @@ import { useRouter } from 'next/navigation'
 
 import { quarterLabel } from './history'
 import type { HistoryQuarter } from './history'
-import { frame, plotHeight } from './historyLayout'
 import type { historyLayout } from './historyLayout'
 
 interface QuarterLinksProps {
@@ -20,7 +19,7 @@ interface QuarterLinksProps {
 // tab stop for the keyboard.
 export const QuarterLinks = ({
   quarters,
-  layout: { x, step },
+  layout: { frame, plotHeight, x, step },
   current,
   onFocusQuarter,
 }: QuarterLinksProps) => {

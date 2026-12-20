@@ -1,5 +1,4 @@
 import { percent } from './chartFormat'
-import { frame } from './historyLayout'
 import type { historyLayout } from './historyLayout'
 
 interface HistoryAxesProps {
@@ -7,7 +6,7 @@ interface HistoryAxesProps {
 }
 
 export const HistoryAxes = ({
-  layout: { ticks, years, x, y },
+  layout: { frame, ticks, years, x, y },
 }: HistoryAxesProps) => (
   <>
     {ticks.map((t) => (

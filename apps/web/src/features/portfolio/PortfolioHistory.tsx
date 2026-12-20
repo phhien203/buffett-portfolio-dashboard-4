@@ -13,7 +13,7 @@ import { sectorColor } from './chartFormat'
 import { quarterLabel } from './history'
 import type { History } from './history'
 import { HistoryAxes } from './HistoryAxes'
-import { frame, historyLayout, plotHeight } from './historyLayout'
+import { historyLayout } from './historyLayout'
 import { HistoryTooltip } from './HistoryTooltip'
 import type { TipAnchor } from './HistoryTooltip'
 import { QuarterLinks } from './QuarterLinks'
@@ -38,8 +38,20 @@ export const PortfolioHistory = ({
 }: PortfolioHistoryProps) => {
   const [tip, setTip] = React.useState<Tip | null>(null)
   const { sectors, quarters } = history
-  const layout = historyLayout(history)
-  const { series, x, band, hit } = layout
+  const svg = React.useRef<SVGSVGElement>(null)
+  const [size, setSize] = React.useState<{ width: number; height: number }>()
+  React.useEffect(() => {
+    if (!svg.current) return
+    const observer = new ResizeObserver(([entry]) => {
+      if (!entry) return
+      const { width, height } = entry.contentRect
+      if (width > 60 && height > 36) setSize({ width, height })
+    })
+    observer.observe(svg.current)
+    return () => observer.disconnect()
+  }, [])
+  const layout = historyLayout(history, size)
+  const { frame, plotHeight, series, x, band, hit } = layout
   const currentIndex = quarters.findIndex((q) => q.date === current)
   const hover = tip?.code ?? null
   const tipQuarter = tip ? quarters[tip.index] : undefined
@@ -62,6 +74,7 @@ export const PortfolioHistory = ({
       </CardHeader>
       <CardContent className="history">
         <svg
+          ref={svg}
           viewBox={`0 0 ${frame.width} ${frame.height}`}
           aria-label={`Share of portfolio by sector, ${quarterLabel(quarters[0]?.date ?? '')} to ${quarterLabel(quarters.at(-1)?.date ?? '')}`}
           onPointerMove={(e) => {
