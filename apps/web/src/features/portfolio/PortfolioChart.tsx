@@ -1,6 +1,5 @@
 'use client'
 
-import { pie } from 'd3-shape'
 import * as React from 'react'
 
 import {
@@ -12,17 +11,17 @@ import {
 } from '@/common/components/ui/card'
 import {
   compact,
+  companyArcs,
   companyShades,
   money,
-  paletteColor,
   percent,
+  sectorColor,
   sectorBand,
   companyBand,
 } from './chartFormat'
-import { ChartTooltip } from './ChartTooltip'
 import type { Company, Industry } from './industries'
 import { PortfolioLegend } from './PortfolioLegend'
-import { useChartTooltip } from './useChartTooltip'
+import type { PortfolioHover } from './PortfolioLegend'
 import { useSectorZoom } from './useSectorZoom'
 
 interface PortfolioChartProps {
@@ -30,17 +29,14 @@ interface PortfolioChartProps {
 }
 export const PortfolioChart = ({ industries }: PortfolioChartProps) => {
   const { selected, sectors, zoom } = useSectorZoom(industries)
-  const [hover, setHover] = React.useState<string | null>(null)
-  const { tip, close, tipProps } = useChartTooltip()
+  const [hover, setHover] = React.useState<PortfolioHover | null>(null)
   const focus = industries.find((g) => g.code === selected)
   const total = (focus ? [focus] : industries).reduce((n, g) => n + g.value, 0)
   const portfolioTotal = industries.reduce((n, g) => n + g.value, 0)
-  const industryColor = (code: string) =>
-    paletteColor(industries.findIndex((g) => g.code === code))
   const shades = new Map(
     industries.map((g) => [
       g.code,
-      companyShades(industryColor(g.code), g.companies),
+      companyShades(sectorColor(g.code), g.companies),
     ]),
   )
   const toggle = (code: string) => {
@@ -61,28 +57,22 @@ export const PortfolioChart = ({ industries }: PortfolioChartProps) => {
       </CardHeader>
       <CardContent className="chart-grid">
         <svg
-          // Outer radius is 169; keep 2 units for the focus stroke so the
-          // ring's top lines up with the legend heading.
+          // Leave 2 units beyond the 169 radius for the focus stroke.
           viewBox="-171 -171 342 342"
           aria-label="Portfolio value by sector and company"
         >
           {sectors.map((sector) => {
             if (sector.endAngle <= sector.startAngle) return null
             const g = sector.data,
-              color = industryColor(g.code)
+              color = sectorColor(g.code)
             const isClosing = selected !== null && selected !== g.code
-            const companies = pie<Company>()
-              .sortValues(null)
-              .value((c) => c.value)
-              .startAngle(sector.startAngle)
-              .endAngle(sector.endAngle)(g.companies)
+            const active = hover?.code === g.code ? hover.company : undefined
             return (
               <g
                 key={g.code}
                 aria-hidden={isClosing}
                 pointerEvents={isClosing ? 'none' : undefined}
-                opacity={hover && hover !== g.code ? 0.27 : 1}
-                onMouseEnter={() => setHover(g.code)}
+                opacity={hover && hover.code !== g.code ? 0.27 : 1}
                 onMouseLeave={() => setHover(null)}
               >
                 <path
@@ -91,7 +81,7 @@ export const PortfolioChart = ({ industries }: PortfolioChartProps) => {
                   aria-label={label(g)}
                   tabIndex={isClosing ? -1 : 0}
                   onClick={() => toggle(g.code)}
-                  {...tipProps(g)}
+                  onMouseEnter={() => setHover({ code: g.code })}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault()
@@ -101,12 +91,15 @@ export const PortfolioChart = ({ industries }: PortfolioChartProps) => {
                   d={sectorBand(sector) ?? ''}
                   fill={color}
                 />
-                {companies.map((c, index) => (
+                {companyArcs(sector).map((c, index) => (
                   <path
                     key={c.data.name}
                     d={companyBand(c) ?? ''}
                     fill={shades.get(g.code)?.[index] ?? color}
-                    {...tipProps(c.data)}
+                    opacity={active && active !== c.data.name ? 0.27 : 1}
+                    onMouseEnter={() =>
+                      setHover({ code: g.code, company: c.data.name })
+                    }
                   />
                 ))}
               </g>
@@ -120,19 +113,21 @@ export const PortfolioChart = ({ industries }: PortfolioChartProps) => {
           </text>
         </svg>
         <div>
-          <div className="cap">SECTORS · SHARE OF PORTFOLIO</div>
+          <div className="cap">SECTORS · VALUE · PORTFOLIO SHARE</div>
           <PortfolioLegend
             sectors={industries.map((g) => ({
               code: g.code,
               name: g.name,
               title: label(g, portfolioTotal),
-              share: percent(g.value / portfolioTotal),
-              color: industryColor(g.code),
+              value: g.value,
+              share: percent(portfolioTotal > 0 ? g.value / portfolioTotal : 0),
+              color: sectorColor(g.code),
               companies: g.companies.map((c, index) => ({
                 name: c.name,
                 title: label(c, g.value),
-                share: percent(c.value / g.value),
-                color: shades.get(g.code)?.[index] ?? industryColor(g.code),
+                value: c.value,
+                share: percent(g.value > 0 ? c.value / g.value : 0),
+                color: shades.get(g.code)?.[index] ?? sectorColor(g.code),
               })),
             }))}
             selected={selected}
@@ -141,13 +136,11 @@ export const PortfolioChart = ({ industries }: PortfolioChartProps) => {
             onHover={setHover}
           />
         </div>
-        <ChartTooltip tip={tip} onClose={close} />
       </CardContent>
       {focus && (
         <CardFooter>
           <p className="note">
-            Select the sector again, in the chart or the list, to return to all
-            sectors.
+            Select the sector again to return to all sectors.
           </p>
         </CardFooter>
       )}

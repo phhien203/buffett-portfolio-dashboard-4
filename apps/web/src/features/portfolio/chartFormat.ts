@@ -1,4 +1,18 @@
-import { arc } from 'd3-shape'
+import { arc, pie } from 'd3-shape'
+
+import type { Company, Industry } from './industries'
+import { sectorNames } from './sectors'
+
+export const companyArcs = (sector: {
+  data: Industry
+  startAngle: number
+  endAngle: number
+}) =>
+  pie<Company>()
+    .sortValues(null)
+    .value((c) => c.value)
+    .startAngle(sector.startAngle)
+    .endAngle(sector.endAngle)(sector.data.companies)
 
 export const sectorBand = arc<{ startAngle: number; endAngle: number }>()
   .innerRadius(128)
@@ -21,6 +35,15 @@ export const palette = [
 /** The palette color for the `index`th sector; gray when out of range. */
 export const paletteColor = (index: number) =>
   palette[index % palette.length] ?? '#7a7f87'
+const sectorOrder: string[] = Object.keys(sectorNames)
+/**
+ * A fixed color per sector, so a sector looks the same in every quarter and
+ * every chart. Unclassified holdings are gray.
+ */
+export const sectorColor = (code: string) => {
+  const index = sectorOrder.indexOf(code)
+  return index === -1 ? '#7a7f87' : paletteColor(index)
+}
 /**
  * Tints a `#rrggbb` sector color toward white. `weight` runs from 0 (the
  * lightest tint) to 1 (the darkest), so heavier holdings read darker.

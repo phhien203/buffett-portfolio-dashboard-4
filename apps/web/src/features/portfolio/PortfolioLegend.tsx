@@ -7,30 +7,69 @@ import {
   AccordionTrigger,
 } from '@/common/components/ui/accordion'
 
-export interface LegendCompany {
+interface LegendItem {
   name: string
   title: string
+  value: number
   share: string
+}
+export interface LegendCompany extends LegendItem {
   color: string
 }
-export interface LegendSector {
+export interface LegendSector extends LegendItem {
   code: string
-  name: string
-  title: string
-  share: string
   color: string | undefined
   companies: LegendCompany[]
+}
+export interface PortfolioHover {
+  code: string
+  company?: string
 }
 interface PortfolioLegendProps {
   sectors: LegendSector[]
   /** Code of the open sector; its companies show and the others fade. */
   selected?: string | null
-  /** Code of the sector hovered in the chart, highlighted in the list. */
-  active?: string | null
+  active?: PortfolioHover | null
   /** Called with the sector to open, or the open sector to close it. */
   onSelect: (code: string) => void
-  onHover: (code: string | null) => void
+  onHover: (target: PortfolioHover | null) => void
 }
+
+const marketValue = (value: number) => {
+  if (value > 0 && value < 10_000) return '<$0.01M'
+  const billions = value >= 1e9
+  const amount = value / (billions ? 1e9 : 1e6)
+  return `$${amount.toLocaleString('en-US', { maximumFractionDigits: 2 })}${billions ? 'B' : 'M'}`
+}
+
+interface LegendRowProps {
+  item: LegendCompany | LegendSector
+}
+
+const LegendRow = ({ item }: LegendRowProps) => (
+  <>
+    <i style={{ background: item.color }} />
+    <span className="grid min-w-0 flex-1 grid-cols-[1fr_auto] items-baseline gap-x-2 gap-y-1">
+      <span className="wrap-anywhere">{item.name}</span>{' '}
+      <span className="num flex flex-wrap items-baseline justify-end gap-x-2">
+        <strong>{marketValue(item.value)}</strong>{' '}
+        <span className="text-muted-foreground min-w-[7ch] text-right text-xs font-medium">
+          {item.share}
+        </span>
+      </span>
+      <span
+        aria-hidden="true"
+        className="col-span-2 h-1 rounded-full bg-[#eeece5]"
+      >
+        <span
+          data-testid={`share-bar-${item.name}`}
+          className="block h-full rounded-full"
+          style={{ background: item.color, width: item.share }}
+        />
+      </span>
+    </span>
+  </>
+)
 
 export const PortfolioLegend = ({
   sectors,
@@ -60,32 +99,42 @@ export const PortfolioLegend = ({
           disabled={locked}
           data-dimmed={locked || undefined}
           className="transition-opacity not-last:border-b-0 data-dimmed:opacity-40"
-          onMouseEnter={locked ? undefined : () => onHover(sector.code)}
-          onMouseLeave={locked ? undefined : () => onHover(null)}
         >
           <AccordionTrigger
             data-active={
-              sector.code === active || sector.code === selected || undefined
+              sector.code === active?.code ||
+              sector.code === selected ||
+              undefined
             }
-            className="data-active:bg-muted items-center gap-2 px-2 hover:no-underline aria-disabled:opacity-100"
+            onMouseEnter={
+              locked ? undefined : () => onHover({ code: sector.code })
+            }
+            onMouseLeave={() => onHover(null)}
+            className="data-active:bg-muted items-center gap-2 px-2 py-2 font-semibold hover:no-underline aria-disabled:opacity-100"
             title={sector.title}
           >
-            <i style={{ background: sector.color }} />
-            <span className="flex flex-1 gap-2">
-              {sector.name} <strong className="num">{sector.share}</strong>
-            </span>
+            <LegendRow item={sector} />
           </AccordionTrigger>
           <AccordionContent>
-            <ul aria-label={`Companies in ${sector.name}, share of sector`}>
+            <ul
+              aria-label={`Companies in ${sector.name}, market value and share of sector`}
+            >
               {sector.companies.map((company) => (
                 <li
                   key={company.name}
                   title={company.title}
-                  className="flex items-center gap-2 py-1 pr-8 pl-6"
+                  data-active={
+                    (active?.code === sector.code &&
+                      active.company === company.name) ||
+                    undefined
+                  }
+                  onPointerEnter={() =>
+                    onHover({ code: sector.code, company: company.name })
+                  }
+                  onPointerLeave={() => onHover(null)}
+                  className="data-active:bg-muted flex items-center gap-2 rounded-md py-2 pr-8 pl-6"
                 >
-                  <i style={{ background: company.color }} />
-                  {company.name}{' '}
-                  <strong className="num">{company.share}</strong>
+                  <LegendRow item={company} />
                 </li>
               ))}
             </ul>

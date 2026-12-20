@@ -4,27 +4,49 @@ import { describe, expect, it, vi } from 'vite-plus/test'
 
 import { render, screen } from '@/test/render'
 import { PortfolioLegend } from './PortfolioLegend'
-import type { LegendSector } from './PortfolioLegend'
+import type { LegendSector, PortfolioHover } from './PortfolioLegend'
 
 const industries: LegendSector[] = [
   {
     code: '60',
     name: 'Banking',
     title: 'Banking: $50B',
-    share: '60%',
+    value: 50e9,
+    share: '62.5%',
     color: '#14665e',
     companies: [
-      { name: 'Bank of America', title: '', share: '70%', color: '#3a7f78' },
-      { name: 'Citigroup', title: '', share: '30%', color: '#a3c5c1' },
+      {
+        name: 'Bank of America',
+        title: '',
+        value: 49.75e9,
+        share: '99.5%',
+        color: '#3a7f78',
+      },
+      {
+        name: 'Citigroup',
+        title: '',
+        value: 250e6,
+        share: '0.5%',
+        color: '#a3c5c1',
+      },
     ],
   },
   {
     code: '63',
     name: 'Insurance carriers',
     title: 'Insurance carriers: $30B',
-    share: '40%',
+    value: 30e9,
+    share: '37.5%',
     color: '#164f47',
-    companies: [{ name: 'Chubb', title: '', share: '100%', color: '#164f47' }],
+    companies: [
+      {
+        name: 'Chubb',
+        title: '',
+        value: 30e9,
+        share: '100%',
+        color: '#164f47',
+      },
+    ],
   },
 ]
 
@@ -35,7 +57,7 @@ describe('PortfolioLegend', () => {
       <PortfolioLegend
         sectors={industries}
         onSelect={onSelect}
-        onHover={vi.fn<(code: string | null) => void>()}
+        onHover={vi.fn<(target: PortfolioHover | null) => void>()}
       />,
     )
 
@@ -51,9 +73,9 @@ describe('PortfolioLegend', () => {
     render(
       <PortfolioLegend
         sectors={industries}
-        active="63"
+        active={{ code: '63' }}
         onSelect={vi.fn<(code: string) => void>()}
-        onHover={vi.fn<(code: string | null) => void>()}
+        onHover={vi.fn<(target: PortfolioHover | null) => void>()}
       />,
     )
 
@@ -71,7 +93,7 @@ describe('PortfolioLegend', () => {
         sectors={industries}
         selected="60"
         onSelect={vi.fn<(code: string) => void>()}
-        onHover={vi.fn<(code: string | null) => void>()}
+        onHover={vi.fn<(target: PortfolioHover | null) => void>()}
       />,
     )
 
@@ -80,6 +102,17 @@ describe('PortfolioLegend', () => {
     expect(banking).toHaveAttribute('aria-expanded', 'true')
     expect(insurance).toHaveAttribute('aria-expanded', 'false')
     expect(screen.getByText('Bank of America')).toBeVisible()
+    expect(banking).toHaveTextContent('$50B 62.5%')
+    expect(screen.getByTestId('share-bar-Banking')).toHaveStyle({
+      width: '62.5%',
+    })
+    expect(screen.getByTestId('share-bar-Bank of America')).toHaveStyle({
+      width: '99.5%',
+    })
+    expect(screen.getByText('99.5%')).toBeVisible()
+    expect(screen.getByText('0.5%')).toBeVisible()
+    expect(screen.getByText('$49.75B')).toBeVisible()
+    expect(screen.getByText('$250M')).toBeVisible()
     expect(screen.queryByText('Chubb')).not.toBeInTheDocument()
   })
 
@@ -90,7 +123,7 @@ describe('PortfolioLegend', () => {
         sectors={industries}
         selected="60"
         onSelect={onSelect}
-        onHover={vi.fn<(code: string | null) => void>()}
+        onHover={vi.fn<(target: PortfolioHover | null) => void>()}
       />,
     )
 
@@ -113,7 +146,7 @@ describe('PortfolioLegend', () => {
         sectors={industries}
         selected="60"
         onSelect={onSelect}
-        onHover={vi.fn<(code: string | null) => void>()}
+        onHover={vi.fn<(target: PortfolioHover | null) => void>()}
       />,
     )
 
@@ -129,7 +162,7 @@ describe('PortfolioLegend', () => {
       <PortfolioLegend
         sectors={industries}
         onSelect={onSelect}
-        onHover={vi.fn<(code: string | null) => void>()}
+        onHover={vi.fn<(target: PortfolioHover | null) => void>()}
       />,
     )
 
@@ -138,7 +171,7 @@ describe('PortfolioLegend', () => {
     expect(legend?.items?.map((item) => item.value)).toEqual(['60', '63'])
 
     const result = await agent.act({
-      steps: [{ ref: 'Insurance carriers 40%', action: 'open' }],
+      steps: [{ ref: 'Insurance carriers $30B 37.5%', action: 'open' }],
     })
     expect(result.error?.message).toBeUndefined()
     expect(result.ok).toBe(true)

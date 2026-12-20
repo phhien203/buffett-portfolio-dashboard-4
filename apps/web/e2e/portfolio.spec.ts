@@ -2,6 +2,67 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
+test('dashboard reserves the bottom row on desktop and stacks charts on mobile', async ({
+  page,
+}) => {
+  await page.goto('/?quarter=2025-12-31')
+  await expect(page.locator('.history svg')).toBeVisible({ timeout: 60_000 })
+  const cards = page.locator('.dashboard > [data-slot="card"]')
+  const positions = await cards.evaluateAll((elements) =>
+    elements.map((element) => {
+      const { top, left, right, bottom } = element.getBoundingClientRect()
+      return { top, left, right, bottom }
+    }),
+  )
+  expect(positions).toHaveLength(4)
+  const [left, right, lowerLeft, lowerRight] = positions
+  if (!left || !right || !lowerLeft || !lowerRight)
+    throw new Error('Missing dashboard card')
+  expect(left.top).toBe(right.top)
+  expect(right.left).toBeGreaterThan(left.right)
+  expect(lowerLeft.top).toBeGreaterThan(left.bottom)
+  expect(lowerRight.top).toBe(lowerLeft.top)
+  expect(lowerRight.left).toBe(right.left)
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(cards.filter({ visible: true })).toHaveCount(3)
+  expect(
+    await cards.nth(1).evaluate((el) => el.getBoundingClientRect().top),
+  ).toBeGreaterThan(
+    await cards.first().evaluate((el) => el.getBoundingClientRect().bottom),
+  )
+  await page.getByRole('button', { name: 'About the data' }).click()
+  await expect(page.locator('#sources')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#sources')).toBeHidden()
+})
+
+for (const viewport of [
+  { width: 1920, height: 1080 },
+  { width: 1366, height: 768 },
+  { width: 1024, height: 600 },
+  { width: 844, height: 390 },
+  { width: 360, height: 640 },
+  { width: 390, height: 844 },
+]) {
+  test(`dashboard fits ${viewport.width}×${viewport.height} without scrolling`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport)
+    await page.goto('/?quarter=2025-12-31')
+    await expect(page.locator('.history svg')).toBeVisible({ timeout: 60_000 })
+    expect(
+      await page.evaluate(() => ({
+        width: document.documentElement.scrollWidth,
+        height: document.documentElement.scrollHeight,
+      })),
+    ).toEqual(viewport)
+    await expect(page.locator('.chart-grid > svg')).toBeInViewport({ ratio: 1 })
+    await expect(page.locator('.history > svg')).toBeInViewport({ ratio: 1 })
+    await expect(page.locator('.movers')).toBeInViewport({ ratio: 1 })
+  })
+}
+
 test('visitor explores a reported quarter and returns from a sector', async ({
   page,
 }) => {
@@ -16,7 +77,7 @@ test('visitor explores a reported quarter and returns from a sector', async ({
   await sector.press('Enter')
   await expect(openSectors).toHaveCount(0)
   await page.getByLabel('Reporting quarter').selectOption('2025-09-30')
-  await page.getByRole('button', { name: 'View report' }).click()
+  await expect(page).toHaveURL('/?quarter=2025-09-30')
   await expect(page.locator('.metrics')).toContainText('2025-09-30')
 })
 
@@ -41,36 +102,86 @@ const hoverInside = async (page: Page, slice: Locator) => {
   await page.mouse.move(point?.x ?? 0, point?.y ?? 0)
 }
 
-test('hovering a sector or a company shows its market value in billions', async ({
-  page,
-}) => {
+test('both rings highlight the legend without a tooltip', async ({ page }) => {
   await page.goto('/?quarter=2025-12-31', { waitUntil: 'networkidle' })
   const tooltip = page.getByRole('tooltip')
-  const value = /Market value\s*\$[\d,]+\.\d{2}B/
   const sector = page.locator('svg [role=button]').first()
-  const name = (await sector.getAttribute('aria-label'))?.split(':')[0] ?? ''
+  const row = page.locator('.legend button').first()
 
   await hoverInside(page, sector)
-  await expect(tooltip).toBeVisible()
-  await expect(tooltip).toContainText(name)
-  await expect(tooltip).toContainText(value)
+  await expect(row).toHaveAttribute('data-active', 'true')
+  await expect(tooltip).toBeHidden()
 
   // The sector's largest company, in the inner ring.
   await hoverInside(page, sector.locator('~ path').first())
-  await expect(tooltip).not.toContainText(name)
-  await expect(tooltip).toContainText(value)
-
-  await page.mouse.move(0, 0)
+  await expect(row).toHaveAttribute('data-active', 'true')
   await expect(tooltip).toBeHidden()
+})
+
+test('company hover highlights the same slice and accordion row', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/?quarter=2025-12-31', { waitUntil: 'networkidle' })
+  const sector = page.locator('svg [role=button]').first()
+  await sector.press('Enter')
+  const slices = sector.locator('~ path')
+  const rows = page.locator('.legend li')
+  await rows.nth(1).hover()
+  await expect(rows.nth(1)).toHaveAttribute('data-active', 'true')
+  await expect(slices.first()).toHaveCSS('opacity', '0.27')
+  await expect(slices.nth(1)).toHaveCSS('opacity', '1')
+
+  await hoverInside(page, slices.first())
+  await expect(rows.first()).toHaveAttribute('data-active', 'true')
+  await expect(rows.nth(1)).not.toHaveAttribute('data-active')
+  await expect(slices.nth(1)).toHaveCSS('opacity', '0.27')
+
+  await hoverInside(page, sector)
+  await expect(page.locator('.legend li[data-active]')).toHaveCount(0)
+  await expect(slices.nth(1)).toHaveCSS('opacity', '1')
 })
 
 test('home page has no detectable accessibility violations', async ({
   page,
 }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 2 })).toBeVisible()
+  // Wait for the streamed history chart so axe checks it too.
+  await expect(
+    page.getByRole('heading', { name: 'How has the portfolio changed?' }),
+  ).toBeVisible({ timeout: 60_000 })
 
   const { violations } = await new AxeBuilder({ page }).analyze()
 
   expect(violations).toEqual([])
+})
+
+test('visitor follows the portfolio across quarters and opens one', async ({
+  page,
+}) => {
+  await page.goto('/?quarter=2025-12-31', { waitUntil: 'networkidle' })
+  const history = page.locator('.history svg')
+  await expect(history).toBeVisible({ timeout: 60_000 })
+  await expect(history.locator('.band').first()).toBeVisible()
+  await expect(history.locator('a[aria-current=true]')).toHaveAttribute(
+    'aria-label',
+    /^Q4 2025:/,
+  )
+
+  await expect(page.getByText('Dollar value')).toHaveCount(0)
+  await expect(history.locator('.tick text').last()).toHaveText('100%')
+
+  await history.hover()
+  const tooltip = page.getByRole('tooltip')
+  await expect(tooltip).toContainText(/Q\d \d{4}/)
+  await expect(tooltip).toContainText(/\d+(\.\d+)?%/)
+  await expect(tooltip).not.toContainText('$')
+
+  const q1 = history.getByRole('link', { name: /^Q1 2020:/ })
+  await q1.focus()
+  await expect(tooltip).toContainText('Q1 2020')
+  await q1.press('Enter')
+  await expect(page).toHaveURL(/quarter=2020-03-31/)
+  await expect(page.locator('.metrics')).toContainText('2020-03-31')
+  await expect(page.getByLabel('Reporting quarter')).toHaveValue('2020-03-31')
 })

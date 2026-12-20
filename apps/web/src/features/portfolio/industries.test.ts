@@ -26,6 +26,18 @@ describe('sectorOf', () => {
 })
 
 describe('groupHoldings', () => {
+  it.each([
+    ['037833100', 'APPLE INC', 'Apple'],
+    ['025816109', 'AMERICAN EXPRESS CO', 'American Express'],
+    ['191216100', 'COCA COLA CO', 'Coca-Cola'],
+    ['459200101', 'INTERNATIONAL BUSINESS MACHINES CORP', 'IBM'],
+    ['00507V109', 'ACTIVISION BLIZZARD INC', 'Activision Blizzard'],
+    ['000000000', 'Unknown Co', 'Unknown Co'],
+  ])('displays the brand name for %s', (cusip, name, brand) => {
+    const [group] = groupHoldings([{ cusip, name, value: 10 }])
+    expect(group?.companies).toEqual([{ name: brand, value: 10 }])
+  })
+
   it('keeps holdings without a verified issuer as unclassified', () => {
     const [group] = groupHoldings([
       { name: 'Unknown Co', cusip: '000000000', value: 10 },

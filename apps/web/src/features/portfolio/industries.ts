@@ -1,16 +1,7 @@
+import { companyName } from './companyNames'
 import issuers from './issuerCodes.json'
-
-export const sectorNames = {
-  financials: 'Financials',
-  technology: 'Technology',
-  staples: 'Consumer staples',
-  discretionary: 'Consumer discretionary',
-  energy: 'Energy and utilities',
-  health: 'Health care',
-  media: 'Communications and media',
-  industrials: 'Industrials and materials',
-} as const
-export type SectorCode = keyof typeof sectorNames
+import { sectorNames } from './sectors'
+import type { SectorCode } from './sectors'
 
 // Inclusive four-digit SIC ranges. The first matching rule wins, so the
 // narrow exceptions come before the broad SIC divisions.
@@ -86,7 +77,7 @@ export const groupHoldings = (
     const key = issuer ? String(issuer.cik) : row.name
     const companies = grouped.get(code) ?? new Map<string, Company>()
     const company = companies.get(key) ?? {
-      name: issuer?.name ?? row.name,
+      name: companyName(issuer?.name ?? row.name),
       value: 0,
     }
     company.value += row.value

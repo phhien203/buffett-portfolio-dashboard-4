@@ -1,5 +1,6 @@
 import 'server-only'
 import { XMLParser } from 'fast-xml-parser'
+import { cacheLife } from 'next/cache'
 import { z } from 'zod'
 
 export interface Report {
@@ -142,7 +143,15 @@ const directHoldings = async (report: Report) => {
   }
 }
 
-export const getHoldings = async (report: Report) => {
+interface Holding {
+  name: string
+  cusip: string
+  value: number
+}
+
+export const getHoldings = async (
+  report: Report,
+): Promise<{ source: string; rows: Holding[] }> => {
   if (process.env.SEC_USER_AGENT) {
     try {
       return await directHoldings(report)
@@ -150,6 +159,11 @@ export const getHoldings = async (report: Report) => {
       /* Use the same accession on the mirror. */
     }
   }
+  return getMirrorHoldings(report)
+}
+
+// The mirror adds trading symbols to the filing's CUSIPs.
+export const getMirrorHoldings = async (report: Report) => {
   const source = `${mirrorBase}/data/13f/${report.id}`
   const data = z
     .object({
@@ -170,10 +184,45 @@ export const getHoldings = async (report: Report) => {
     .parse(await (await request(source)).json())
   return {
     source: report.mirror ?? source,
-    rows: data.data.map(([, name, , cusip, thousands]) => ({
-      name,
-      cusip,
-      value: thousands * 1000,
-    })),
+    rows: data.data.map(
+      ([ticker, name, , cusip, thousands, , shares, option]) => ({
+        name,
+        cusip,
+        ticker: ticker?.replace('-', '.') ?? '',
+        shares: typeof shares === 'number' && !option ? shares : 0,
+        value: thousands * 1000,
+      }),
+    ),
   }
+}
+
+// A filed report never changes, so its holdings can stay cached. Failed
+// loads throw and are not cached.
+const cachedHoldings = async (report: Report) => {
+  'use cache'
+  cacheLife('max')
+  return (await getHoldings(report)).rows
+}
+
+/**
+ * Holdings for every report, a few requests at a time to stay well under
+ * SEC's rate limit. Reports that fail to load are left out.
+ */
+export const getAllHoldings = async (reports: Report[], concurrency = 6) => {
+  const results: { report: Report; rows: Holding[] }[] = []
+  let next = 0
+  const worker = async () => {
+    while (next < reports.length) {
+      const report = reports[next++]
+      if (!report) continue
+      try {
+        // oxlint-disable-next-line no-await-in-loop -- each worker loads one report at a time.
+        results.push({ report, rows: await cachedHoldings(report) })
+      } catch {
+        /* Skip it; the chart notes how many quarters are missing. */
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: concurrency }, worker))
+  return results
 }

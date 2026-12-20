@@ -1,22 +1,20 @@
+import { Info, X } from 'lucide-react'
 import Link from 'next/link'
+import * as React from 'react'
 
-import { Button } from '@/common/components/ui/button'
 import {
   Card,
   CardHeader,
   CardDescription,
   CardTitle,
 } from '@/common/components/ui/card'
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from '@/common/components/ui/NativeSelect'
 import { groupHoldings } from './industries'
 import { PortfolioChart } from './PortfolioChart'
+import { PortfolioHistorySection } from './PortfolioHistorySection'
+import { PortfolioMovers } from './PortfolioMovers'
+import { QuarterSelect } from './QuarterSelect'
 import { getHoldings, listReports, reportUrl } from './reports'
 
-const quarter = (date: string) =>
-  `Q${Math.ceil(Number(date.slice(5, 7)) / 3)} ${date.slice(0, 4)}`
 interface PortfolioProps {
   searchParams: Promise<{ quarter?: string }>
 }
@@ -38,17 +36,7 @@ export const Portfolio = async ({ searchParams }: PortfolioProps) => {
   const total = industries.reduce((n, g) => n + g.value, 0)
   return (
     <>
-      <form className="controls" action="/">
-        <label htmlFor="quarter">Reporting quarter</label>
-        <NativeSelect id="quarter" name="quarter" defaultValue={report.date}>
-          {reports.map((r) => (
-            <NativeSelectOption key={r.id} value={r.date}>
-              {quarter(r.date)}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
-        <Button type="submit">View report</Button>
-      </form>
+      <QuarterSelect current={report.date} dates={reports.map((r) => r.date)} />
       <div className="metrics">
         {[
           [
@@ -74,8 +62,41 @@ export const Portfolio = async ({ searchParams }: PortfolioProps) => {
           </Card>
         ))}
       </div>
-      <PortfolioChart key={report.id} industries={industries} />
-      <footer>
+      <div className="dashboard">
+        <PortfolioChart key={report.id} industries={industries} />
+        <React.Suspense
+          fallback={<output className="note">Loading every quarter…</output>}
+        >
+          <PortfolioHistorySection reports={reports} current={report.date} />
+        </React.Suspense>
+        <Card aria-hidden="true" className="hidden lg:flex" />
+        <PortfolioMovers />
+      </div>
+      <button
+        type="button"
+        className="info"
+        popoverTarget="sources"
+        aria-label="About the data"
+      >
+        <Info size={19} />
+      </button>
+      <footer id="sources" popover="auto">
+        <button
+          type="button"
+          className="info float-right"
+          popoverTarget="sources"
+          aria-label="Close"
+        >
+          <X size={18} />
+        </button>
+        <h2>About the data</h2>
+        <p>
+          Daily movers use the latest 13F share counts from 13f.info, regardless
+          of the selected quarter. Estimates compare Alpaca IEX daily prices
+          with the previous close, checked every minute. Totals include all
+          priced positions. Unreported trades, splits and dividends can affect
+          these estimates.
+        </p>
         <p>
           <strong>How are sectors grouped?</strong> We sort companies into eight
           sectors of our own, based on their U.S. industry code (SIC). SIC
