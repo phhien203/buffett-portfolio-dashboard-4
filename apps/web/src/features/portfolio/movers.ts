@@ -28,7 +28,31 @@ export const snapshots = z.record(
     .nullish(),
 )
 
+const sessionReturns = z.object({
+  date: z.iso.date(),
+  previous: z.iso.date(),
+  changes: z.record(z.string(), z.number()),
+})
+export type SessionReturns = z.infer<typeof sessionReturns>
+
+export const getSessionReturns = (
+  prices: z.infer<typeof snapshots>,
+): SessionReturns | undefined => {
+  const date = prices.SPY?.dailyBar?.t.slice(0, 10)
+  const previous = prices.SPY?.prevDailyBar?.t.slice(0, 10)
+  if (!date || !previous || previous >= date) return undefined
+  const changes: Record<string, number> = {}
+  for (const [symbol, snapshot] of Object.entries(prices)) {
+    const current = snapshot?.dailyBar
+    const prior = snapshot?.prevDailyBar
+    if (current?.t.slice(0, 10) === date && prior?.t.slice(0, 10) === previous)
+      changes[symbol] = current.c / prior.c - 1
+  }
+  return { date, previous, changes }
+}
+
 export const marketResult = z.object({
+  sessionReturns: sessionReturns.optional(),
   refreshAfterMs: z.number().positive(),
   open: z.boolean(),
   updated: z.string(),

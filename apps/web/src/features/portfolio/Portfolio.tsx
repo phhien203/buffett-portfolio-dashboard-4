@@ -9,10 +9,9 @@ import {
   CardTitle,
 } from '@/common/components/ui/card'
 import { groupHoldings } from './industries'
+import { MarketPanels } from './MarketPanels'
 import { PortfolioChart } from './PortfolioChart'
 import { PortfolioHistorySection } from './PortfolioHistorySection'
-import { PortfolioMovers } from './PortfolioMovers'
-import { PortfolioPerformance } from './PortfolioPerformance'
 import { QuarterSelect } from './QuarterSelect'
 import { getHoldings, listReports, reportUrl } from './reports'
 
@@ -70,8 +69,7 @@ export const Portfolio = async ({ searchParams }: PortfolioProps) => {
         >
           <PortfolioHistorySection reports={reports} current={report.date} />
         </React.Suspense>
-        <PortfolioPerformance />
-        <PortfolioMovers />
+        <MarketPanels />
       </div>
       <button
         type="button"
@@ -97,8 +95,9 @@ export const Portfolio = async ({ searchParams }: PortfolioProps) => {
           It compares Alpaca’s adjusted daily closing prices with SPY, an ETF
           tracking the S&amp;P 500. Unpriced holdings start as cash; later gaps
           use the last price. The model excludes fees and taxes. It does not
-          represent Berkshire’s actual returns. The range ends at the latest
-          available close, independently of the selected quarter.
+          represent Berkshire’s actual returns. The latest point uses IEX price
+          changes until adjusted closes are available, independently of the
+          selected quarter.
         </p>
         <p>
           Daily movers use the latest 13F share counts from 13f.info, regardless

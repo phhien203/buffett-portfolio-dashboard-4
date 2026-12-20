@@ -2,7 +2,7 @@
 
 import { Card } from '@/common/components/ui/card'
 import { sectorColor } from './chartFormat'
-import { useMarket } from './useMarket'
+import type { useMarket } from './useMarket'
 
 const example = {
   change: -1.45e9,
@@ -34,8 +34,11 @@ const time = new Intl.DateTimeFormat('en-US', {
   minute: '2-digit',
 })
 
-export const PortfolioMovers = () => {
-  const data = useMarket()
+interface PortfolioMoversProps {
+  data: ReturnType<typeof useMarket>
+}
+
+export const PortfolioMovers = ({ data }: PortfolioMoversProps) => {
   const title = <h2>Who moved the portfolio today?</h2>
   if (!data || data === 'error')
     return (

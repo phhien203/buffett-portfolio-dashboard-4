@@ -1,3 +1,5 @@
+import type { SessionReturns } from './movers'
+
 export interface Point {
   date: string
   portfolio: number
@@ -50,7 +52,45 @@ export const simulate = (reports: Allocation[], prices: Prices) => {
     if (index) points.push({ date, portfolio, spy })
   }
   if (points.length < 2) throw new Error('Insufficient history')
-  return { points, maxCash }
+  const weights: Record<string, number> = {}
+  const total = points.at(-1)?.portfolio ?? 1
+  for (const { ticker, price, units } of positions)
+    weights[ticker] = (weights[ticker] ?? 0) + (price * units) / total
+  return { points, maxCash, weights }
+}
+
+// Apply IEX returns to the last adjusted close, never to a prior estimate.
+export const withSession = (
+  points: Point[],
+  weights: Record<string, number>,
+  session?: SessionReturns,
+) => {
+  const last = points.at(-1)
+  if (
+    !last ||
+    !session ||
+    session.previous !== last.date ||
+    session.date <= last.date ||
+    session.changes.SPY == null
+  )
+    return points
+  let change = 0
+  let priced = false
+  for (const [symbol, weight] of Object.entries(weights)) {
+    const move = session.changes[symbol]
+    if (move == null) continue
+    change += weight * move
+    priced = true
+  }
+  if (!priced) return points
+  return [
+    ...points,
+    {
+      date: session.date,
+      portfolio: last.portfolio * (1 + change),
+      spy: last.spy * (1 + session.changes.SPY),
+    },
+  ]
 }
 
 export const periods = ['1M', '3M', '6M', 'YTD', '1Y', '3Y', '5Y'] as const

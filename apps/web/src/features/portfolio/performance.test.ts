@@ -1,6 +1,42 @@
 import { expect, it } from 'vite-plus/test'
 
-import { returnsFor, simulate } from './performance'
+import { getSessionReturns } from './movers'
+import { returnsFor, simulate, withSession } from './performance'
+import { performanceLayout } from './performanceLayout'
+
+it('spaces sessions by UTC date and snaps weekend hover to the nearest close', () => {
+  const plot = performanceLayout([
+    { date: '2026-03-06', portfolio: 0, spy: 0 },
+    { date: '2026-03-09', portfolio: 0.1, spy: -0.05 },
+    { date: '2026-03-10', portfolio: 0.05, spy: 0.02 },
+  ])
+  expect(plot?.x(Date.parse('2026-03-09'))).toBe(75)
+  expect(plot?.nearest(25)).toBe(0)
+  expect(plot?.nearest(50)).toBe(1)
+  expect(plot?.nearest(100)).toBe(2)
+  expect(
+    plot?.tradingDates(4).map((date) => date.toISOString().slice(0, 10)),
+  ).toEqual(['2026-03-06', '2026-03-09', '2026-03-10'])
+})
+
+const bar = (day: string, c: number) => ({ t: `${day}T05:00:00Z`, c })
+
+it('uses only matching IEX sessions and never compounds or duplicates a live point', () => {
+  const prior = '2026-03-06'
+  const date = '2026-03-09'
+  const session = getSessionReturns({
+    SPY: { prevDailyBar: bar(prior, 100), dailyBar: bar(date, 98) },
+    A: { prevDailyBar: bar(prior, 10), dailyBar: bar(date, 11) },
+    B: { prevDailyBar: bar('2026-03-05', 10), dailyBar: bar(prior, 20) },
+  })
+  const history = [{ date: prior, portfolio: 2, spy: 200 }]
+  const weights = { A: 0.6, B: 0.4 }
+  const updated = withSession(history, weights, session)
+  expect(updated.at(-1)).toEqual({ date, portfolio: 2.12, spy: 196 })
+  expect(withSession(updated, weights, session)).toBe(updated)
+  expect(history).toHaveLength(1)
+  expect(withSession(history, weights, getSessionReturns({}))).toBe(history)
+})
 
 const days = ['2025-12-30', '2025-12-31', '2026-01-02', '2026-01-05']
 const series = (...prices: number[]) =>

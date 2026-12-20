@@ -2,6 +2,63 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
+test('refreshes both intraday returns from the previous close', async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date('2026-03-09T15:00:00Z'))
+  await page.route('**/api/performance', (route) =>
+    route.fulfill({
+      json: {
+        points: [
+          { date: '2026-03-05', portfolio: 1, spy: 100 },
+          { date: '2026-03-06', portfolio: 1, spy: 100 },
+        ],
+        weights: { A: 1 },
+        maxCash: 0,
+      },
+    }),
+  )
+  let requests = 0
+  await page.route('**/api/movers', (route) =>
+    route.fulfill({
+      json: {
+        refreshAfterMs: 60000,
+        open: true,
+        updated: '2026-03-09T15:00:00Z',
+        session: '2026-03-09',
+        report: '2025-12-31',
+        covered: 1,
+        count: 1,
+        change: 1,
+        ratio: 0.01,
+        movers: [],
+        sessionReturns: {
+          date: '2026-03-09',
+          previous: '2026-03-06',
+          changes: { A: ++requests * 0.01, SPY: -0.01 },
+        },
+      },
+    }),
+  )
+  await page.goto('/')
+  const slider = page.getByRole('slider', { name: 'Inspect daily performance' })
+  await expect(slider).toHaveAttribute(
+    'aria-valuetext',
+    /2026-03-09, portfolio \+1%, SPY -1%/,
+  )
+  await page.evaluate(() =>
+    document.dispatchEvent(new Event('visibilitychange')),
+  )
+  await expect(slider).toHaveAttribute(
+    'aria-valuetext',
+    /2026-03-09, portfolio \+2%, SPY -1%/,
+  )
+  await expect(slider).toHaveAttribute('max', '2')
+  await expect(
+    page.locator('.performance-axes g:first-child > .tick text'),
+  ).toHaveText(['Mar 5, 26', 'Mar 6, 26', 'Mar 9, 26'])
+})
+
 test('performance compares the same dates for both series and supports keyboard inspection', async ({
   page,
 }) => {
@@ -22,6 +79,15 @@ test('performance compares the same dates for both series and supports keyboard 
   const chart = page.locator('.performance')
   await chart.getByRole('button', { name: 'YTD' }).click()
   await expect(chart.locator('.performance-summary')).toContainText('+10 pp')
+  const info = chart.getByRole('button', {
+    name: 'How to read portfolio performance',
+  })
+  await info.click()
+  const guide = page.getByRole('dialog')
+  await expect(guide).toContainText('$12,000')
+  await expect(guide).toContainText('$11,000')
+  await page.keyboard.press('Escape')
+  await expect(info).toBeFocused()
   const slider = chart.getByRole('slider')
   await slider.press('ArrowLeft')
   await expect(slider).toHaveAttribute(
@@ -30,6 +96,10 @@ test('performance compares the same dates for both series and supports keyboard 
   )
   await page.setViewportSize({ width: 390, height: 844 })
   await chart.getByRole('combobox').selectOption('5Y')
+  await info.click()
+  await expect(guide).toContainText('$24,000')
+  await guide.getByRole('button', { name: 'Close guide' }).click()
+  await expect(guide).toBeHidden()
   await expect(slider).toHaveAttribute(
     'aria-valuetext',
     /2026-02-27, portfolio \+140%, SPY \+120%/,

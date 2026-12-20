@@ -54,7 +54,8 @@
 .portfolio > .info {
   grid-area: 1 / 4;
 }
-#sources {
+#sources,
+.performance-guide {
   margin: auto;
   width: min(36rem, 94vw);
   max-height: 90dvh;
@@ -63,7 +64,8 @@
   color: inherit;
   scrollbar-width: none;
 }
-#sources::backdrop {
+#sources::backdrop,
+.performance-guide::backdrop {
   background: rgb(10 40 35 / 35%);
 }
 .portfolio h1,
@@ -258,12 +260,13 @@
   }
 }
 .dashboard .performance {
+  --portfolio-line: #2346ed;
+  --spy-line: #8c9095;
   gap: clamp(3px, 0.9vh, 12px);
   padding: var(--gap);
 }
 .performance-heading,
-.performance-summary,
-.performance-dates {
+.performance-summary {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -290,13 +293,37 @@
     display: block;
   }
 }
-.performance-heading button {
+.performance-heading > div > .info {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: none;
+}
+.performance-guide {
+  background: white;
+  overscroll-behavior: contain;
+  font-size: 0.875rem;
+}
+.performance-guide h3 {
+  font-weight: 600;
+}
+.performance-guide > h3,
+.performance-guide section {
+  margin-top: 1rem;
+}
+.performance-guide p,
+.performance-guide dl {
+  margin-top: 0.5rem;
+}
+.performance-guide dd {
+  text-align: right;
+}
+.performance-heading fieldset button {
   padding: 3px clamp(4px, 0.8cqw, 9px);
   font-size: clamp(11px, 1.8cqw, 14px);
   border-radius: 5px;
   cursor: pointer;
 }
-.performance-heading button:hover {
+.performance-heading fieldset button[aria-pressed='false']:hover {
   background: var(--color-muted);
 }
 .performance-heading [aria-pressed='true'] {
@@ -308,10 +335,10 @@
   line-height: 1.2;
 }
 .performance-summary span:first-child {
-  color: #14665e;
+  color: var(--portfolio-line);
 }
 .performance-summary span:nth-child(2) {
-  color: #516a97;
+  color: #606469;
 }
 .performance-summary span:nth-child(-n + 2)::before {
   content: '';
@@ -322,7 +349,7 @@
   margin-right: 4px;
 }
 .performance-summary span:nth-child(2)::before {
-  border-top-style: dashed;
+  border-top-color: var(--spy-line);
 }
 .performance-plot {
   position: relative;
@@ -345,23 +372,22 @@
 .performance-plot:has(:focus-visible) {
   outline: 2px solid var(--color-ring);
 }
-.performance-plot polyline {
+.performance-plot svg:not(.performance-axes) path {
   vector-effect: non-scaling-stroke;
-  stroke-width: 2;
+  stroke-width: 1.5;
   stroke-linejoin: round;
 }
-.performance-plot .gridline {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 0;
-  line-height: 0;
-  border-top: 1px solid #dfe8e2;
-  text-indent: -5em;
+.performance-axes {
+  overflow: visible;
 }
-.performance-dates {
-  position: absolute;
-  inset: calc(100% + 0.45em) 0 auto;
+.performance-axes > g {
+  font: inherit;
+}
+.performance-axes .domain {
+  display: none;
+}
+.performance-axes .tick line {
+  stroke: #dfe8e2;
 }
 .performance-cursor {
   position: absolute;
@@ -372,34 +398,27 @@
   position: absolute;
   width: 9px;
   height: 9px;
-  background: #14665e;
+  background: var(--portfolio-line);
   border: 1px solid white;
   border-radius: 50%;
   translate: -55% -50%;
 }
 .performance-cursor i:last-child {
-  background: #516a97;
+  background: var(--spy-line);
 }
 @container (width < 30rem) {
-  .performance-dates span:nth-child(even),
   .performance-summary span:nth-child(3) {
     display: none;
   }
 }
 @container (height < 12rem) {
-  .performance-heading button {
+  .performance-heading fieldset button {
     padding-block: 0;
-  }
-  .performance-plot .gridline:nth-child(even):not(.zero) {
-    display: none;
   }
 }
 @container (height < 9rem) {
   .performance-plot {
     margin-block: 0.4em 1.65em;
-  }
-  .performance-plot .gridline:not(.zero):not(:nth-last-child(1 of .gridline)) {
-    display: none;
   }
 }
 .dashboard .movers {

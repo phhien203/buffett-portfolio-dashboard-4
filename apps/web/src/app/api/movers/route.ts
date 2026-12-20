@@ -2,6 +2,7 @@ import { connection } from 'next/server'
 
 import {
   calculateMovers,
+  getSessionReturns,
   marketSchedule,
   refreshInterval,
   snapshots,
@@ -9,10 +10,21 @@ import {
 import { getMirrorHoldings, listReports } from '@/features/portfolio/reports'
 
 const load = async (key: string, secret: string) => {
-  const [report] = await listReports()
+  const [report, previous] = await listReports()
   if (!report) throw new Error('No filing')
   const { rows } = await getMirrorHoldings(report)
-  const symbols = [...new Set(rows.map((r) => r.ticker).filter(Boolean))]
+  // The simulation still holds the previous allocation until the first
+  // closing bell after a new filing.
+  const priorRows =
+    previous && Date.now() - Date.parse(report.filed) < 7 * 86400000
+      ? (await getMirrorHoldings(previous)).rows
+      : []
+  const symbols = [
+    ...new Set([
+      'SPY',
+      ...[...rows, ...priorRows].map((r) => r.ticker).filter(Boolean),
+    ]),
+  ]
   const alpaca = async (url: string): Promise<unknown> => {
     const res = await fetch(url, {
       headers: { 'APCA-API-KEY-ID': key, 'APCA-API-SECRET-KEY': secret },
@@ -31,8 +43,10 @@ const load = async (key: string, secret: string) => {
     alpaca(`https://data.alpaca.markets/v2/stocks/snapshots?${params}`),
     alpaca('https://paper-api.alpaca.markets/v2/clock'),
   ])
+  const prices = snapshots.parse(quotes)
   return {
-    ...calculateMovers(rows, snapshots.parse(quotes)),
+    ...calculateMovers(rows, prices),
+    sessionReturns: getSessionReturns(prices),
     updated: new Date().toISOString(),
     report: report.date,
     ...marketSchedule(clock, Date.now()),
