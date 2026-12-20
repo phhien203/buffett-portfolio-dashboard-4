@@ -2,7 +2,41 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-test('dashboard reserves the bottom row on desktop and stacks charts on mobile', async ({
+test('performance compares the same dates for both series and supports keyboard inspection', async ({
+  page,
+}) => {
+  await page.route('**/api/performance', (route) =>
+    route.fulfill({
+      json: {
+        maxCash: 0,
+        points: [
+          { date: '2024-12-31', portfolio: 1, spy: 1 },
+          { date: '2025-12-31', portfolio: 2, spy: 2 },
+          { date: '2026-01-30', portfolio: 2.2, spy: 2.1 },
+          { date: '2026-02-27', portfolio: 2.4, spy: 2.2 },
+        ],
+      },
+    }),
+  )
+  await page.goto('/')
+  const chart = page.locator('.performance')
+  await chart.getByRole('button', { name: 'YTD' }).click()
+  await expect(chart.locator('.performance-summary')).toContainText('+10 pp')
+  const slider = chart.getByRole('slider')
+  await slider.press('ArrowLeft')
+  await expect(slider).toHaveAttribute(
+    'aria-valuetext',
+    /2026-01-30, portfolio \+10%, SPY \+5%/,
+  )
+  await page.setViewportSize({ width: 390, height: 844 })
+  await chart.getByRole('combobox').selectOption('5Y')
+  await expect(slider).toHaveAttribute(
+    'aria-valuetext',
+    /2026-02-27, portfolio \+140%, SPY \+120%/,
+  )
+})
+
+test('dashboard shows four panels on desktop and stacks charts on mobile', async ({
   page,
 }) => {
   await page.goto('/?quarter=2025-12-31')
@@ -25,7 +59,7 @@ test('dashboard reserves the bottom row on desktop and stacks charts on mobile',
   expect(lowerRight.left).toBe(right.left)
 
   await page.setViewportSize({ width: 390, height: 844 })
-  await expect(cards.filter({ visible: true })).toHaveCount(3)
+  await expect(cards.filter({ visible: true })).toHaveCount(4)
   expect(
     await cards.nth(1).evaluate((el) => el.getBoundingClientRect().top),
   ).toBeGreaterThan(
@@ -60,6 +94,7 @@ for (const viewport of [
     await expect(page.locator('.chart-grid > svg')).toBeInViewport({ ratio: 1 })
     await expect(page.locator('.history > svg')).toBeInViewport({ ratio: 1 })
     await expect(page.locator('.movers')).toBeInViewport({ ratio: 1 })
+    await expect(page.locator('.performance')).toBeInViewport({ ratio: 1 })
   })
 }
 

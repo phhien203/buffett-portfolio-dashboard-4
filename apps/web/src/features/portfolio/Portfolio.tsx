@@ -12,6 +12,7 @@ import { groupHoldings } from './industries'
 import { PortfolioChart } from './PortfolioChart'
 import { PortfolioHistorySection } from './PortfolioHistorySection'
 import { PortfolioMovers } from './PortfolioMovers'
+import { PortfolioPerformance } from './PortfolioPerformance'
 import { QuarterSelect } from './QuarterSelect'
 import { getHoldings, listReports, reportUrl } from './reports'
 
@@ -69,7 +70,7 @@ export const Portfolio = async ({ searchParams }: PortfolioProps) => {
         >
           <PortfolioHistorySection reports={reports} current={report.date} />
         </React.Suspense>
-        <Card aria-hidden="true" className="hidden lg:flex" />
+        <PortfolioPerformance />
         <PortfolioMovers />
       </div>
       <button
@@ -90,6 +91,15 @@ export const Portfolio = async ({ searchParams }: PortfolioProps) => {
           <X size={18} />
         </button>
         <h2>About the data</h2>
+        <p>
+          <strong>Estimated performance.</strong> The simulation uses reported
+          13F weights from 13f.info at the first close after each filing date.
+          It compares Alpaca’s adjusted daily closing prices with SPY, an ETF
+          tracking the S&amp;P 500. Unpriced holdings start as cash; later gaps
+          use the last price. The model excludes fees and taxes. It does not
+          represent Berkshire’s actual returns. The range ends at the latest
+          available close, independently of the selected quarter.
+        </p>
         <p>
           Daily movers use the latest 13F share counts from 13f.info, regardless
           of the selected quarter. Estimates compare Alpaca IEX daily prices
