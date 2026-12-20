@@ -1,11 +1,8 @@
 'use client'
 
-import * as React from 'react'
-
 import { Card } from '@/common/components/ui/card'
 import { sectorColor } from './chartFormat'
-import { marketResult } from './movers'
-import type { MarketResult } from './movers'
+import { useMarket } from './useMarket'
 
 const example = {
   change: -1.45e9,
@@ -31,42 +28,11 @@ const dollars = (value: number) =>
     maximumFractionDigits: Math.abs(value) >= 1e9 ? 2 : 0,
   })
 const time = new Intl.DateTimeFormat('en-US', {
-  timeZone: 'America/New_York',
-  hour: 'numeric',
+  timeZone: 'UTC',
+  hourCycle: 'h23',
+  hour: '2-digit',
   minute: '2-digit',
 })
-
-const useMarket = () => {
-  const [data, setData] = React.useState<
-    MarketResult | 'demo' | 'error' | null
-  >(null)
-  React.useEffect(() => {
-    const controller = new AbortController()
-    const refresh = async () => {
-      try {
-        const res = await fetch('/api/movers', {
-          signal: controller.signal,
-          cache: 'no-store',
-        })
-        if (!res.ok) throw new Error('Market data unavailable')
-        setData(
-          res.status === 204 ? 'demo' : marketResult.parse(await res.json()),
-        )
-      } catch {
-        if (!controller.signal.aborted) setData('error')
-      }
-    }
-    void refresh()
-    const timer = setInterval(() => {
-      void refresh()
-    }, 60_000)
-    return () => {
-      controller.abort()
-      clearInterval(timer)
-    }
-  }, [])
-  return data
-}
 
 export const PortfolioMovers = () => {
   const data = useMarket()
@@ -106,7 +72,7 @@ export const PortfolioMovers = () => {
             title={`Estimated using ${data.report} holdings. Prices checked at ${data.updated}`}
           >
             IEX · Market {data.open ? 'open' : 'closed'} · {data.session} ·
-            Checked {time.format(new Date(data.updated))} ET · {data.covered}/
+            Checked {time.format(new Date(data.updated))} UTC · {data.covered}/
             {data.count} priced
           </span>
         )}

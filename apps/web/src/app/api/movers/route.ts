@@ -1,7 +1,11 @@
 import { connection } from 'next/server'
-import { z } from 'zod'
 
-import { calculateMovers, snapshots } from '@/features/portfolio/movers'
+import {
+  calculateMovers,
+  marketSchedule,
+  refreshInterval,
+  snapshots,
+} from '@/features/portfolio/movers'
 import { getMirrorHoldings, listReports } from '@/features/portfolio/reports'
 
 const load = async (key: string, secret: string) => {
@@ -31,7 +35,7 @@ const load = async (key: string, secret: string) => {
     ...calculateMovers(rows, snapshots.parse(quotes)),
     updated: new Date().toISOString(),
     report: report.date,
-    open: z.object({ is_open: z.boolean() }).parse(clock).is_open,
+    ...marketSchedule(clock, Date.now()),
   }
 }
 
@@ -45,11 +49,22 @@ export const GET = async () => {
   if (!key || !secret) return new Response(null, { status: 503 })
   try {
     if (!cached || cached.until <= Date.now()) {
-      cached = { until: Date.now() + 60_000, result: load(key, secret) }
+      const entry = {
+        until: Date.now() + refreshInterval,
+        result: load(key, secret),
+      }
+      cached = entry
+      entry.until = (await entry.result).until
     }
-    return Response.json(await cached.result, {
-      headers: { 'Cache-Control': 'no-store' },
-    })
+    const { until, ...data } = await cached.result
+    // Send a duration so the browser doesn't need a synchronized system clock.
+    const refreshAfterMs = Math.max(1000, until - Date.now())
+    return Response.json(
+      { ...data, refreshAfterMs },
+      {
+        headers: { 'Cache-Control': 'no-store' },
+      },
+    )
   } catch {
     return new Response(null, { status: 503 })
   }

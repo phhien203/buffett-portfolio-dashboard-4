@@ -93,9 +93,9 @@ export const Portfolio = async ({ searchParams }: PortfolioProps) => {
         <p>
           Daily movers use the latest 13F share counts from 13f.info, regardless
           of the selected quarter. Estimates compare Alpaca IEX daily prices
-          with the previous close, checked every minute. Totals include all
-          priced positions. Unreported trades, splits and dividends can affect
-          these estimates.
+          with the previous close. Prices refresh every minute while the market
+          is open and this tab is visible. Totals include all priced positions.
+          Unreported trades, splits and dividends can affect these estimates.
         </p>
         <p>
           <strong>How are sectors grouped?</strong> We sort companies into eight

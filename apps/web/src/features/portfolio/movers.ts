@@ -2,6 +2,21 @@ import { z } from 'zod'
 
 import { groupHoldings } from './industries'
 
+export const refreshInterval = 60_000
+const marketClock = z.object({
+  is_open: z.boolean(),
+  next_open: z.iso.datetime({ offset: true }),
+  next_close: z.iso.datetime({ offset: true }),
+})
+
+export const marketSchedule = (clock: unknown, now: number) => {
+  const { is_open: open, next_open, next_close } = marketClock.parse(clock)
+  const until = open
+    ? Math.min(now + refreshInterval, Date.parse(next_close))
+    : Date.parse(next_open)
+  return { open, until }
+}
+
 const bar = z.object({ c: z.number().positive(), t: z.iso.datetime() })
 export const snapshots = z.record(
   z.string(),
@@ -14,6 +29,7 @@ export const snapshots = z.record(
 )
 
 export const marketResult = z.object({
+  refreshAfterMs: z.number().positive(),
   open: z.boolean(),
   updated: z.string(),
   session: z.string(),

@@ -1,12 +1,16 @@
 import type { Metadata } from 'next'
-import { Inter, Roboto_Mono } from 'next/font/google'
+import { Poppins, Roboto_Mono } from 'next/font/google'
 import type * as React from 'react'
 
 import './globals.css'
 
 // One family for text and one for figures. Roboto Mono gives prices and
 // percentages equal-width digits, so columns of numbers line up.
-const sans = Inter({ subsets: ['latin'], variable: '--font-text' })
+const sans = Poppins({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-text',
+})
 const mono = Roboto_Mono({ subsets: ['latin'], variable: '--font-figures' })
 
 export const metadata: Metadata = {
