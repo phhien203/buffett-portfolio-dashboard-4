@@ -9,6 +9,7 @@ import { periods, returnsFor, withSession } from './performance'
 import type { Period } from './performance'
 import { PerformanceGuide } from './PerformanceGuide'
 import { PerformancePlot } from './PerformancePlot'
+import { PerformanceSkeleton } from './PortfolioSkeleton'
 
 const history = z.object({
   points: z
@@ -113,7 +114,7 @@ export const PortfolioPerformance = ({ market }: PortfolioPerformanceProps) => {
           ))}
         </select>
       </div>
-      {!data && <output>Loading adjusted closing prices…</output>}
+      {!data && <PerformanceSkeleton />}
       {data === 'offline' && <p>Connect Alpaca to compare returns with SPY.</p>}
       {data === 'error' && (
         <p>

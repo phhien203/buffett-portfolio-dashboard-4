@@ -24,6 +24,21 @@ import { PortfolioLegend } from './PortfolioLegend'
 import type { PortfolioHover } from './PortfolioLegend'
 import { useSectorZoom } from './useSectorZoom'
 
+interface ChartHeaderProps {
+  /** Name of the zoomed sector, if any. */
+  title?: string | undefined
+}
+export const ChartHeader = ({ title }: ChartHeaderProps) => (
+  <CardHeader>
+    <div className="cap">PORTFOLIO BREAKDOWN</div>
+    <h2>{title ?? 'Where is the money invested?'}</h2>
+    <CardDescription>
+      The outer ring shows sectors. The inner ring shows companies. A wider
+      slice means a larger investment.
+    </CardDescription>
+  </CardHeader>
+)
+
 interface PortfolioChartProps {
   industries: Industry[]
 }
@@ -47,14 +62,7 @@ export const PortfolioChart = ({ industries }: PortfolioChartProps) => {
     `${c.name}: ${money(c.value)} · ${percent(c.value / of)} of ${of === portfolioTotal ? 'the reported portfolio' : 'this sector'}`
   return (
     <Card>
-      <CardHeader>
-        <div className="cap">PORTFOLIO BREAKDOWN</div>
-        <h2>{focus?.name ?? 'Where is the money invested?'}</h2>
-        <CardDescription>
-          The outer ring shows sectors. The inner ring shows companies. A wider
-          slice means a larger investment.
-        </CardDescription>
-      </CardHeader>
+      <ChartHeader title={focus?.name} />
       <CardContent className="chart-grid">
         <svg
           // Leave 2 units beyond the 169 radius for the focus stroke.

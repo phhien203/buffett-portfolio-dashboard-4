@@ -12,6 +12,7 @@ import { groupHoldings } from './industries'
 import { MarketPanels } from './MarketPanels'
 import { PortfolioChart } from './PortfolioChart'
 import { PortfolioHistorySection } from './PortfolioHistorySection'
+import { HistorySkeleton } from './PortfolioSkeleton'
 import { QuarterSelect } from './QuarterSelect'
 import { getHoldings, listReports, reportUrl } from './reports'
 
@@ -64,9 +65,7 @@ export const Portfolio = async ({ searchParams }: PortfolioProps) => {
       </div>
       <div className="dashboard">
         <PortfolioChart key={report.id} industries={industries} />
-        <React.Suspense
-          fallback={<output className="note">Loading every quarter…</output>}
-        >
+        <React.Suspense fallback={<HistorySkeleton />}>
           <PortfolioHistorySection reports={reports} current={report.date} />
         </React.Suspense>
         <MarketPanels />

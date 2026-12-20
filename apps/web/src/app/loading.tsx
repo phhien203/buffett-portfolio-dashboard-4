@@ -1,5 +1,10 @@
+import { PortfolioPage } from '@/features/portfolio/PortfolioPage'
+import { PortfolioSkeleton } from '@/features/portfolio/PortfolioSkeleton'
+
 const Loading = () => (
-  <output className="block p-6 text-sm opacity-70">Loading…</output>
+  <PortfolioPage>
+    <PortfolioSkeleton />
+  </PortfolioPage>
 )
 
 export default Loading

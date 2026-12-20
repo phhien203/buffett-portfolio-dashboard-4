@@ -3,6 +3,7 @@
 import { Card } from '@/common/components/ui/card'
 import { sectorColor } from './chartFormat'
 import { refreshInterval } from './movers'
+import { MoversSkeleton } from './PortfolioSkeleton'
 import type { useMarket } from './useMarket'
 
 const example = {
@@ -41,15 +42,18 @@ interface PortfolioMoversProps {
 
 export const PortfolioMovers = ({ data }: PortfolioMoversProps) => {
   const title = <h2>Who moved the portfolio today?</h2>
-  if (!data || data === 'error')
+  if (!data)
     return (
       <Card className="movers">
         {title}
-        <output>
-          {data
-            ? 'Market data unavailable. Retrying in one minute.'
-            : 'Loading market data…'}
-        </output>
+        <MoversSkeleton />
+      </Card>
+    )
+  if (data === 'error')
+    return (
+      <Card className="movers">
+        {title}
+        <output>Market data unavailable. Retrying in one minute.</output>
       </Card>
     )
   const { change, ratio, movers } = data === 'demo' ? example : data

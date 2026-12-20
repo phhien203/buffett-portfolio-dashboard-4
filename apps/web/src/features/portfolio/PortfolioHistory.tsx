@@ -18,6 +18,17 @@ import { HistoryTooltip } from './HistoryTooltip'
 import type { TipAnchor } from './HistoryTooltip'
 import { QuarterLinks } from './QuarterLinks'
 
+export const HistoryHeader = () => (
+  <CardHeader>
+    <div className="cap">QUARTER BY QUARTER</div>
+    <h2>How has the portfolio changed?</h2>
+    <CardDescription>
+      Each band shows a sector’s share of the portfolio. Select a quarter to
+      view its breakdown.
+    </CardDescription>
+  </CardHeader>
+)
+
 interface Tip {
   index: number
   code: string | null
@@ -64,14 +75,7 @@ export const PortfolioHistory = ({
 
   return (
     <Card>
-      <CardHeader>
-        <div className="cap">QUARTER BY QUARTER</div>
-        <h2>How has the portfolio changed?</h2>
-        <CardDescription>
-          Each band shows a sector’s share of the portfolio. Select a quarter to
-          view its breakdown.
-        </CardDescription>
-      </CardHeader>
+      <HistoryHeader />
       <CardContent className="history">
         <svg
           ref={svg}
