@@ -24,8 +24,33 @@ keys. Without them the dashboard shows sample movers.
 - `pnpm e2e`: Playwright tests against a release build; run
   `pnpm exec playwright install chromium` once first
 
-To deploy, ship `target/release/portfolio-web` with `target/site`, and set
-`LEPTOS_SITE_ROOT` to the location of `site`.
+## Deploy
+
+The `Dockerfile` builds the server and browser bundle into a small image. The
+server listens on `PORT`, which defaults to 80 in the image:
+
+```bash
+docker build -t portfolio-web .
+docker run --rm -p 8080:80 --env-file .env.local portfolio-web
+```
+
+Leave out `--env-file` if you have no `.env.local`. Then open
+<http://localhost:8080>.
+
+To deploy to Vercel as its own project, next to the Next.js one:
+
+1. Import this repository again as a new Vercel project.
+2. Set the root directory to `apps/web-rs`. Vercel should detect the
+   `Dockerfile` and select the Container preset.
+3. Add `APCA_API_KEY_ID` and `APCA_API_SECRET_KEY` as environment variables,
+   and `SEC_USER_AGENT` if you use it.
+4. Deploy.
+
+Filings and prices are cached in memory, so the first visit after the
+container has been idle loads them again.
+
+To run without Docker, ship `target/release/portfolio-web` with `target/site`,
+and set `LEPTOS_SITE_ROOT` to the location of `site`.
 
 ## Layout
 
