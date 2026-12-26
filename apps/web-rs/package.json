@@ -8,8 +8,7 @@
     "build": "cargo leptos build --release",
     "start": "LEPTOS_SITE_ROOT=target/site ./target/release/portfolio-web",
     "test": "cargo test --features ssr",
-    "e2e": "playwright test",
-    "e2e:install": "playwright install --with-deps chromium"
+    "e2e": "playwright test"
   },
   "devDependencies": {
     "@axe-core/playwright": "catalog:",

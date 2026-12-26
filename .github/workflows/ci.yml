@@ -38,6 +38,8 @@ jobs:
       - run: cargo clippy --lib --features hydrate --target wasm32-unknown-unknown -- -D warnings
         working-directory: apps/web-rs
       # Browser-mode unit tests need Chromium too, so install it before them.
+      # Both apps use the same Playwright version. Only apps/web has this script,
+      # because two installs at once fight over the system package lock.
       - run: vp run -r e2e:install
       - run: vp run -r test
       - run: vp run -r build

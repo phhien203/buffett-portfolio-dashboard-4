@@ -21,7 +21,8 @@ keys. Without them the dashboard shows sample movers.
 - `pnpm start`: run the release build; set `LEPTOS_SITE_ADDR` to change the
   address
 - `pnpm test`: unit tests
-- `pnpm e2e`: Playwright tests against a release build
+- `pnpm e2e`: Playwright tests against a release build; run
+  `pnpm exec playwright install chromium` once first
 
 To deploy, ship `target/release/portfolio-web` with `target/site`, and set
 `LEPTOS_SITE_ROOT` to the location of `site`.
