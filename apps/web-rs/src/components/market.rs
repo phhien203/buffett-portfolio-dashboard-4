@@ -71,7 +71,12 @@ impl Refresher {
             });
             self.market.set(result);
             let timer = set_timeout_with_handle(
-                move || self.refresh(),
+                move || {
+                    // An abandoned timer does nothing, even if it still fires.
+                    if self.generation.try_get_value() == generation {
+                        self.refresh();
+                    }
+                },
                 // Browsers cannot wait longer than a signed 32-bit duration.
                 Duration::from_millis(delay.min(f64::from(i32::MAX)) as u64),
             );
