@@ -1,0 +1,562 @@
+{
+  "037833100": {
+    "name": "Apple Inc.",
+    "sic": "3571",
+    "cik": 320193
+  },
+  "025816109": {
+    "name": "AMERICAN EXPRESS CO",
+    "sic": "6199",
+    "cik": 4962
+  },
+  "191216100": {
+    "name": "COCA COLA CO",
+    "sic": "2080",
+    "cik": 21344
+  },
+  "02079K305": {
+    "name": "Alphabet Inc.",
+    "sic": "7370",
+    "cik": 1652044
+  },
+  "060505104": {
+    "name": "BANK OF AMERICA CORP",
+    "sic": "6021",
+    "cik": 70858
+  },
+  "166764100": {
+    "name": "CHEVRON CORP",
+    "sic": "2911",
+    "cik": 93410
+  },
+  "674599105": {
+    "name": "OCCIDENTAL PETROLEUM CORP",
+    "sic": "1311",
+    "cik": 797468
+  },
+  "615369105": {
+    "name": "MOODYS CORP",
+    "sic": "7320",
+    "cik": 1059556
+  },
+  "H1467J104": {
+    "name": "Chubb Ltd",
+    "sic": "6331",
+    "cik": 896159
+  },
+  "02079K107": {
+    "name": "Alphabet Inc.",
+    "sic": "7370",
+    "cik": 1652044
+  },
+  "500754106": {
+    "name": "Kraft Heinz Co",
+    "sic": "2030",
+    "cik": 1637459
+  },
+  "247361702": {
+    "name": "DELTA AIR LINES, INC.",
+    "sic": "4512",
+    "cik": 27904
+  },
+  "23918K108": {
+    "name": "DAVITA INC.",
+    "sic": "8090",
+    "cik": 927066
+  },
+  "829933100": {
+    "name": "SIRIUS XM HOLDINGS INC.",
+    "sic": "4832",
+    "cik": 908937
+  },
+  "526057104": {
+    "name": "LENNAR CORP",
+    "sic": "1520",
+    "cik": 920760
+  },
+  "501044101": {
+    "name": "KROGER CO",
+    "sic": "5411",
+    "cik": 56873
+  },
+  "92343E102": {
+    "name": "VERISIGN INC",
+    "sic": "7371",
+    "cik": 1014473
+  },
+  "530909308": {
+    "name": "Liberty Live Holdings, Inc.",
+    "sic": "7900",
+    "cik": 2078416
+  },
+  "02005N100": {
+    "name": "Ally Financial Inc.",
+    "sic": "6022",
+    "cik": 40729
+  },
+  "650111107": {
+    "name": "NEW YORK TIMES CO",
+    "sic": "2711",
+    "cik": 71691
+  },
+  "T19377109": {
+    "name": "Bending Spoons S.p.A.",
+    "sic": "7370",
+    "cik": 2004711
+  },
+  "530909100": {
+    "name": "Liberty Live Holdings, Inc.",
+    "sic": "7900",
+    "cik": 2078416
+  },
+  "670346105": {
+    "name": "NUCOR CORP",
+    "sic": "3312",
+    "cik": 73309
+  },
+  "546347105": {
+    "name": "LOUISIANA-PACIFIC CORP",
+    "sic": "2400",
+    "cik": 60519
+  },
+  "14040H105": {
+    "name": "CAPITAL ONE FINANCIAL CORP",
+    "sic": "6021",
+    "cik": 927628
+  },
+  "55616P104": {
+    "name": "Macy's, Inc.",
+    "sic": "5311",
+    "cik": 794367
+  },
+  "62944T105": {
+    "name": "NVR INC",
+    "sic": "1531",
+    "cik": 906163
+  },
+  "526057302": {
+    "name": "LENNAR CORP",
+    "sic": "1520",
+    "cik": 920760
+  },
+  "47233W109": {
+    "name": "Jefferies Financial Group Inc.",
+    "sic": "6211",
+    "cik": 96223
+  },
+  "23331A109": {
+    "name": "HORTON D R INC",
+    "sic": "1531",
+    "cik": 882184
+  },
+  "21036P108": {
+    "name": "CONSTELLATION BRANDS, INC.",
+    "sic": "2080",
+    "cik": 16918
+  },
+  "92826C839": {
+    "name": "VISA INC.",
+    "sic": "7389",
+    "cik": 1403161
+  },
+  "57636Q104": {
+    "name": "Mastercard Inc",
+    "sic": "7389",
+    "cik": 1141391
+  },
+  "91324P102": {
+    "name": "UNITEDHEALTH GROUP INC",
+    "sic": "6324",
+    "cik": 731766
+  },
+  "25754A201": {
+    "name": "DOMINOS PIZZA INC",
+    "sic": "5140",
+    "cik": 1286681
+  },
+  "G0403H108": {
+    "name": "Aon plc",
+    "sic": "6411",
+    "cik": 315293
+  },
+  "73278L105": {
+    "name": "POOL CORP",
+    "sic": "5090",
+    "cik": 945841
+  },
+  "023135106": {
+    "name": "AMAZON COM INC",
+    "sic": "5961",
+    "cik": 1018724
+  },
+  "422806208": {
+    "name": "HEICO CORP",
+    "sic": "3724",
+    "cik": 46619
+  },
+  "531229755": {
+    "name": "Liberty Media Corp",
+    "sic": "4833",
+    "cik": 1560385
+  },
+  "16119P108": {
+    "name": "CHARTER COMMUNICATIONS, INC.",
+    "sic": "4841",
+    "cik": 1091667
+  },
+  "512816109": {
+    "name": "LAMAR ADVERTISING CO",
+    "sic": "6798",
+    "cik": 1090425
+  },
+  "G0176J109": {
+    "name": "Allegion plc",
+    "sic": "7381",
+    "cik": 1579241
+  },
+  "25243Q205": {
+    "name": "DIAGEO PLC",
+    "sic": "2080",
+    "cik": 835403
+  },
+  "G9001E102": {
+    "name": "Liberty Latin America Ltd.",
+    "sic": "4841",
+    "cik": 1712184
+  },
+  "G9001E128": {
+    "name": "Liberty Latin America Ltd.",
+    "sic": "4841",
+    "cik": 1712184
+  },
+  "047726302": {
+    "name": "Atlanta Braves Holdings, Inc.",
+    "sic": "7900",
+    "cik": 1958140
+  },
+  "531229854": {
+    "name": "Liberty Media Corp",
+    "sic": "4833",
+    "cik": 1560385
+  },
+  "872590104": {
+    "name": "T-Mobile US, Inc.",
+    "sic": "4812",
+    "cik": 1283699
+  },
+  "172967424": {
+    "name": "CITIGROUP INC",
+    "sic": "6021",
+    "cik": 831001
+  },
+  "G6683N103": {
+    "name": "Nu Holdings Ltd.",
+    "sic": "6199",
+    "cik": 1691493
+  },
+  "90384S303": {
+    "name": "Ulta Beauty, Inc.",
+    "sic": "5990",
+    "cik": 1403568
+  },
+  "339750101": {
+    "name": "Floor & Decor Holdings, Inc.",
+    "sic": "5211",
+    "cik": 1507079
+  },
+  "833445109": {
+    "name": "Snowflake Inc.",
+    "sic": "7372",
+    "cik": 1640147
+  },
+  "40434L105": {
+    "name": "HP INC",
+    "sic": "3570",
+    "cik": 47217
+  },
+  "570535104": {
+    "name": "MARKEL GROUP INC.",
+    "sic": "6331",
+    "cik": 1096343
+  },
+  "G85158106": {
+    "name": "StoneCo Ltd.",
+    "sic": "7374",
+    "cik": 1745431
+  },
+  "37959E102": {
+    "name": "GLOBE LIFE INC.",
+    "sic": "6311",
+    "cik": 320335
+  },
+  "37045V100": {
+    "name": "General Motors Co",
+    "sic": "3711",
+    "cik": 1467858
+  },
+  "150870103": {
+    "name": "Celanese Corp",
+    "sic": "2820",
+    "cik": 1306830
+  },
+  "478160104": {
+    "name": "JOHNSON & JOHNSON",
+    "sic": "2834",
+    "cik": 200406
+  },
+  "742718109": {
+    "name": "PROCTER & GAMBLE Co",
+    "sic": "2840",
+    "cik": 80424
+  },
+  "609207105": {
+    "name": "Mondelez International, Inc.",
+    "sic": "2000",
+    "cik": 1103982
+  },
+  "911312106": {
+    "name": "UNITED PARCEL SERVICE INC",
+    "sic": "4210",
+    "cik": 1090727
+  },
+  "58155Q103": {
+    "name": "MCKESSON CORP",
+    "sic": "5122",
+    "cik": 927653
+  },
+  "571748102": {
+    "name": "MARSH & MCLENNAN COMPANIES, INC.",
+    "sic": "6411",
+    "cik": 62709
+  },
+  "92852X103": {
+    "name": "Vitesse Energy, Inc.",
+    "sic": "1311",
+    "cik": 1944558
+  },
+  "064058100": {
+    "name": "Bank of New York Mellon Corp",
+    "sic": "6022",
+    "cik": 1390777
+  },
+  "74967X103": {
+    "name": "RH",
+    "sic": "5712",
+    "cik": 1528849
+  },
+  "874039100": {
+    "name": "TAIWAN SEMICONDUCTOR MANUFACTURING CO LTD",
+    "sic": "3674",
+    "cik": 1046179
+  },
+  "902973304": {
+    "name": "US BANCORP",
+    "sic": "6021",
+    "cik": 36104
+  },
+  "92343V104": {
+    "name": "VERIZON COMMUNICATIONS INC",
+    "sic": "4813",
+    "cik": 732712
+  },
+  "G7709Q104": {
+    "name": "Royalty Pharma plc",
+    "sic": "2834",
+    "cik": 1802768
+  },
+  "00287Y109": {
+    "name": "AbbVie Inc.",
+    "sic": "2834",
+    "cik": 1551152
+  },
+  "110122108": {
+    "name": "BRISTOL MYERS SQUIBB CO",
+    "sic": "2834",
+    "cik": 14272
+  },
+  "949746101": {
+    "name": "WELLS FARGO & COMPANY",
+    "sic": "6021",
+    "cik": 72971
+  },
+  "881624209": {
+    "name": "TEVA PHARMACEUTICAL INDUSTRIES LTD",
+    "sic": "2834",
+    "cik": 818686
+  },
+  "58933Y105": {
+    "name": "Merck & Co., Inc.",
+    "sic": "2834",
+    "cik": 310158
+  },
+  "68622V106": {
+    "name": "Organon & Co.",
+    "sic": "2834",
+    "cik": 1821825
+  },
+  "G0750C108": {
+    "name": "Axalta Coating Systems Ltd.",
+    "sic": "2851",
+    "cik": 1616862
+  },
+  "09062X103": {
+    "name": "BIOGEN INC.",
+    "sic": "2836",
+    "cik": 875045
+  },
+  "87165B103": {
+    "name": "Synchrony Financial",
+    "sic": "6199",
+    "cik": 1601712
+  },
+  "867224107": {
+    "name": "SUNCOR ENERGY INC",
+    "sic": "2911",
+    "cik": 311337
+  },
+  "55261F104": {
+    "name": "M&T BANK CORP",
+    "sic": "6022",
+    "cik": 36270
+  },
+  "693475105": {
+    "name": "PNC FINANCIAL SERVICES GROUP, INC.",
+    "sic": "6021",
+    "cik": 713676
+  },
+  "717081103": {
+    "name": "PFIZER INC",
+    "sic": "2834",
+    "cik": 78003
+  },
+  "46625H100": {
+    "name": "JPMORGAN CHASE & CO",
+    "sic": "6021",
+    "cik": 19617
+  },
+  "22160K105": {
+    "name": "COSTCO WHOLESALE CORP",
+    "sic": "5331",
+    "cik": 909832
+  },
+  "844741108": {
+    "name": "SOUTHWEST AIRLINES CO",
+    "sic": "4512",
+    "cik": 92380
+  },
+  "910047109": {
+    "name": "United Airlines Holdings, Inc.",
+    "sic": "4512",
+    "cik": 100517
+  },
+  "02376R102": {
+    "name": "American Airlines Group Inc.",
+    "sic": "4512",
+    "cik": 6201
+  },
+  "76131D103": {
+    "name": "Restaurant Brands International Inc.",
+    "sic": "5812",
+    "cik": 1618756
+  },
+  "38141G104": {
+    "name": "GOLDMAN SACHS GROUP INC",
+    "sic": "6211",
+    "cik": 886982
+  },
+  "89417E109": {
+    "name": "TRAVELERS COMPANIES, INC.",
+    "sic": "6331",
+    "cik": 86312
+  },
+  "718546104": {
+    "name": "Phillips 66",
+    "sic": "2911",
+    "cik": 1534701
+  },
+  "68389X105": {
+    "name": "ORACLE CORP",
+    "sic": "7372",
+    "cik": 1341439
+  },
+  "80105N105": {
+    "name": "Sanofi",
+    "sic": "2834",
+    "cik": 1121404
+  },
+  "931142103": {
+    "name": "Walmart Inc.",
+    "sic": "5331",
+    "cik": 104169
+  },
+  "92345Y106": {
+    "name": "Verisk Analytics, Inc.",
+    "sic": "7374",
+    "cik": 1442145
+  },
+  "459200101": {
+    "name": "INTERNATIONAL BUSINESS MACHINES CORP",
+    "sic": "3570",
+    "cik": 51143
+  },
+  "384637104": {
+    "name": "Graham Holdings Co",
+    "sic": "8200",
+    "cik": 104889
+  },
+  "369604103": {
+    "name": "GENERAL ELECTRIC CO",
+    "sic": "3600",
+    "cik": 40545
+  },
+  "244199105": {
+    "name": "DEERE & CO",
+    "sic": "3523",
+    "cik": 315189
+  },
+  "49456B101": {
+    "name": "KINDER MORGAN, INC.",
+    "sic": "4922",
+    "cik": 1506307
+  },
+  "67011P100": {
+    "name": "DNOW Inc.",
+    "sic": "3533",
+    "cik": 1599617
+  },
+  "531229870": {
+    "name": "Liberty Media Corp",
+    "sic": "4833",
+    "cik": 1560385
+  },
+  "523768109": {
+    "name": "LEE ENTERPRISES, Inc",
+    "sic": "2711",
+    "cik": 58361
+  },
+  "16117M305": {
+    "name": "CHARTER COMMUNICATIONS, INC.",
+    "sic": "4841",
+    "cik": 1091667
+  },
+  "00206R102": {
+    "name": "AT&T INC.",
+    "sic": "4813",
+    "cik": 732717
+  },
+  "637071101": {
+    "name": "NOV Inc.",
+    "sic": "3533",
+    "cik": 1021860
+  },
+  "30231G102": {
+    "name": "EXXON MOBIL CORP",
+    "sic": "2911",
+    "cik": 34088
+  },
+  "20825C104": {
+    "name": "CONOCOPHILLIPS",
+    "sic": "2911",
+    "cik": 1163165
+  }
+}

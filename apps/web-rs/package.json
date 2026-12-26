@@ -1,0 +1,17 @@
+{
+  "name": "@buffett-portfolio-dashboard-4/web-rs",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "cargo leptos watch",
+    "build": "cargo leptos build --release",
+    "start": "LEPTOS_SITE_ROOT=target/site ./target/release/portfolio-web",
+    "test": "cargo test --features ssr",
+    "e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "catalog:",
+    "@playwright/test": "catalog:"
+  }
+}

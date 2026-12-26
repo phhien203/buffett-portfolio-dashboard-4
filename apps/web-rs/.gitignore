@@ -1,0 +1,6 @@
+/target
+.env*
+!.env.example
+/test-results/
+/playwright-report/
+node_modules

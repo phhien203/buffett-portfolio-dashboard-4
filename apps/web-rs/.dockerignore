@@ -1,0 +1,8 @@
+# Only what the build needs; never local secrets.
+*
+!Cargo.toml
+!Cargo.lock
+!data
+!public
+!src
+!style

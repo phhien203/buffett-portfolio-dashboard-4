@@ -19,9 +19,27 @@ jobs:
         with:
           node-version-file: .node-version
           cache: true
+      # apps/web-rs: rust-toolchain.toml selects the toolchain and wasm target
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/web-rs
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-leptos@0.3.14
+      # A clean checkout lacks the route types (PageProps) that vp check needs
+      - run: vp exec next typegen
+        working-directory: apps/web
       # format + lint + type-check in one pass, fastest failure first
       - run: vp check
+      - run: cargo fmt --check
+        working-directory: apps/web-rs
+      - run: cargo clippy --features ssr --all-targets -- -D warnings
+        working-directory: apps/web-rs
+      - run: cargo clippy --lib --features hydrate --target wasm32-unknown-unknown -- -D warnings
+        working-directory: apps/web-rs
       # Browser-mode unit tests need Chromium too, so install it before them.
+      # Both apps use the same Playwright version. Only apps/web has this script,
+      # because two installs at once fight over the system package lock.
       - run: vp run -r e2e:install
       - run: vp run -r test
       - run: vp run -r build
