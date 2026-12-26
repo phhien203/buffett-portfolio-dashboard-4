@@ -11,8 +11,11 @@ export default defineConfig({
   use: { baseURL: `http://localhost:${PORT}`, trace: 'on-first-retry' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: 'pnpm run build && pnpm run start',
-    env: { LEPTOS_SITE_ADDR: `127.0.0.1:${PORT}` },
+    command: 'cargo leptos build --release && ./target/release/portfolio-web',
+    env: {
+      LEPTOS_SITE_ADDR: `127.0.0.1:${PORT}`,
+      LEPTOS_SITE_ROOT: 'target/site',
+    },
     port: PORT,
     reuseExistingServer: !process.env.CI,
     // A cold release build compiles every dependency twice.

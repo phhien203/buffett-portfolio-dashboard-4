@@ -26,6 +26,9 @@ jobs:
       - uses: taiki-e/install-action@v2
         with:
           tool: cargo-leptos@0.3.14
+      # A clean checkout lacks the route types (PageProps) that vp check needs
+      - run: vp exec next typegen
+        working-directory: apps/web
       # format + lint + type-check in one pass, fastest failure first
       - run: vp check
       - run: cargo fmt --check
