@@ -10,6 +10,7 @@ const ignored = [
   '**/dist/**',
   '**/.output/**',
   '**/.next/**',
+  '**/target/**',
   '**/.vitest/**',
   '**/routeTree.gen.ts',
   '**/next-env.d.ts',

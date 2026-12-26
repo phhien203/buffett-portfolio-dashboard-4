@@ -3,6 +3,9 @@
 pnpm + Vite+ monorepo. The app is `apps/web` (`@buffett-portfolio-dashboard-4/web`); shared
 code goes in `packages/` once it has a second consumer.
 
+`apps/web-rs` is the same app rewritten in Rust (Leptos + Axum); see its README for
+setup and commands.
+
 ## Commands
 
 - `vp run dev`: start the app

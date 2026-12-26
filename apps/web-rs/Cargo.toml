@@ -1,0 +1,113 @@
+[package]
+name = "portfolio-web"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.88"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+chrono = { version = "0.4", default-features = false, features = ["std"] }
+console_error_panic_hook = { version = "0.1", optional = true }
+gloo-net = { version = "0.6", default-features = false, features = [
+  "http",
+  "json",
+] }
+js-sys = "0.3"
+leptos = "0.8.23"
+leptos_meta = "0.8.7"
+leptos_router = "0.8.17"
+send_wrapper = "0.6"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+wasm-bindgen = "0.2"
+web-sys = { version = "0.3", features = [
+  "CssStyleDeclaration",
+  "Document",
+  "DomRect",
+  "DomRectReadOnly",
+  "Element",
+  "HtmlDialogElement",
+  "HtmlElement",
+  "HtmlInputElement",
+  "HtmlSelectElement",
+  "MediaQueryList",
+  "PointerEvent",
+  "RequestCache",
+  "ResizeObserver",
+  "ResizeObserverEntry",
+  "SvgGraphicsElement",
+  "SvgMatrix",
+  "SvgsvgElement",
+  "Window",
+] }
+
+axum = { version = "0.8", optional = true }
+dotenvy = { version = "0.15", optional = true }
+futures = { version = "0.3", optional = true }
+leptos_axum = { version = "0.8.10", optional = true }
+moka = { version = "0.12", features = ["future"], optional = true }
+regex = { version = "1", optional = true }
+reqwest = { version = "0.12", default-features = false, features = [
+  "rustls-tls",
+  "json",
+  "gzip",
+  "charset",
+  "http2",
+], optional = true }
+roxmltree = { version = "0.20", optional = true }
+tokio = { version = "1", features = [
+  "rt-multi-thread",
+  "macros",
+  "net",
+  "signal",
+  "sync",
+], optional = true }
+tower-http = { version = "0.6", features = [
+  "compression-gzip",
+  "compression-br",
+], optional = true }
+
+[features]
+hydrate = ["leptos/hydrate", "dep:console_error_panic_hook"]
+ssr = [
+  "leptos/ssr",
+  "leptos_meta/ssr",
+  "leptos_router/ssr",
+  "dep:axum",
+  "dep:dotenvy",
+  "dep:futures",
+  "dep:leptos_axum",
+  "dep:moka",
+  "dep:regex",
+  "dep:reqwest",
+  "dep:roxmltree",
+  "dep:tokio",
+  "dep:tower-http",
+]
+
+# Size-optimized profile for the browser bundle.
+[profile.wasm-release]
+inherits = "release"
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+
+[package.metadata.leptos]
+output-name = "portfolio-web"
+site-root = "target/site"
+site-pkg-dir = "pkg"
+assets-dir = "public"
+tailwind-input-file = "style/main.css"
+site-addr = "127.0.0.1:3000"
+reload-port = 3001
+browserquery = "defaults"
+env = "DEV"
+bin-features = ["ssr"]
+bin-default-features = false
+lib-features = ["hydrate"]
+lib-default-features = false
+lib-profile-release = "wasm-release"
